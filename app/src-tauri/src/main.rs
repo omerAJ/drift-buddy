@@ -115,17 +115,29 @@ fn resize_anchored(window: &WebviewWindow, w: f64, h: f64) -> tauri::Result<()> 
     let scale = window.scale_factor()?;
     let pos = window.outer_position()?;
     let size = window.outer_size()?;
-    let new = LogicalSize::new(w, h).to_physical::<u32>(scale);
-    let mut x = pos.x + size.width as i32 - new.width as i32;
-    let mut y = pos.y + size.height as i32 - new.height as i32;
-    if let Ok(Some(m)) = window.current_monitor() {
-        let (mp, ms) = (m.position(), m.size());
-        x = x.clamp(mp.x, mp.x + ms.width as i32 - new.width as i32);
-        y = y.clamp(mp.y, mp.y + ms.height as i32 - new.height as i32);
-    }
-    window.set_size(PhysicalSize::new(new.width, new.height))?;
+    let mut new = LogicalSize::new(w, h).to_physical::<u32>(scale);
+    let x = pos.x + size.width as i32 - new.width as i32;
+    let y = pos.y + size.height as i32 - new.height as i32;
+    let (x, y) = fit(window, x, y, &mut new);
+    window.set_size(new)?;
     window.set_position(PhysicalPosition::new(x, y))?;
     Ok(())
+}
+
+/// Keep a window fully inside the work area of the monitor it's on (shrinking it if it's too big).
+fn fit(window: &WebviewWindow, x: i32, y: i32, size: &mut PhysicalSize<u32>) -> (i32, i32) {
+    let m = window
+        .monitor_from_point(x as f64 + size.width as f64 / 2.0, y as f64 + 10.0)
+        .ok()
+        .flatten()
+        .or_else(|| window.current_monitor().ok().flatten())
+        .or_else(|| window.primary_monitor().ok().flatten());
+    let Some(m) = m else { return (x, y) };
+    let area = m.work_area();
+    let (ax, ay, aw, ah) = (area.position.x, area.position.y, area.size.width, area.size.height);
+    size.width = size.width.min(aw).max(40);
+    size.height = size.height.min(ah).max(40);
+    (x.clamp(ax, ax + (aw - size.width) as i32), y.clamp(ay, ay + (ah - size.height) as i32))
 }
 
 /// Pop one session out into its own always-on-top window.
@@ -180,19 +192,23 @@ fn place(window: &WebviewWindow) {
             let (p, s) = (m.position(), m.size());
             g.x >= p.x - 20 && g.y >= p.y - 20 && g.x < p.x + s.width as i32 - 40 && g.y < p.y + s.height as i32 - 40
         });
-        if visible && g.w >= 40 && g.h >= 40 {
-            let _ = window.set_size(PhysicalSize::new(g.w, g.h));
-            let _ = window.set_position(PhysicalPosition::new(g.x, g.y));
+        if visible && g.w >= 60 && g.h >= 60 {
+            let mut size = PhysicalSize::new(g.w, g.h);
+            let (x, y) = fit(window, g.x, g.y, &mut size);
+            let _ = window.set_size(size);
+            let _ = window.set_position(PhysicalPosition::new(x, y));
             return;
         }
     }
     if let Ok(Some(m)) = window.primary_monitor() {
         let scale = m.scale_factor();
         let area = m.work_area();
-        if let Ok(size) = window.outer_size() {
+        if let Ok(mut size) = window.outer_size() {
             let margin = (24.0 * scale) as i32;
             let x = area.position.x + area.size.width as i32 - size.width as i32 - margin;
             let y = area.position.y + area.size.height as i32 - size.height as i32 - margin;
+            let (x, y) = fit(window, x, y, &mut size);
+            let _ = window.set_size(size);
             let _ = window.set_position(PhysicalPosition::new(x, y));
         }
     }
@@ -232,8 +248,11 @@ fn main() {
             if window.label() != "main" {
                 return;
             }
-            if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
+            if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) && !window.is_minimized().unwrap_or(false) {
                 if let (Ok(p), Ok(s)) = (window.outer_position(), window.outer_size()) {
+                    if s.width < 60 || s.height < 60 || p.x < -10_000 || p.y < -10_000 {
+                        return; // minimized or mid-transition: not a real spot
+                    }
                     if let Ok(mut g) = GEOMETRY.lock() {
                         *g = Some(Geometry { x: p.x, y: p.y, w: s.width, h: s.height });
                     }

@@ -26,3 +26,6 @@ jobs:
           npm ci
           npm run check
           npm run build
+      - name: Check the window's Rust
+        if: runner.os == 'Windows'
+        run: cargo check -p drift-buddy-app
