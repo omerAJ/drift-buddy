@@ -1,0 +1,95 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin, asset: drift-buddy-macos-arm64.tar.gz }
+          - { os: macos-latest, target: x86_64-apple-darwin, asset: drift-buddy-macos-x64.tar.gz }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, asset: drift-buddy-windows-x64.zip }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, asset: drift-buddy-linux-x64.tar.gz }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Linux libraries for the window
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev patchelf
+
+      - name: Build drift (hooks + status line)
+        run: cargo build --release --locked -p drift --target ${{ matrix.target }}
+
+      - name: Build the window
+        working-directory: app
+        shell: bash
+        run: |
+          npm ci
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            npx tauri build --target ${{ matrix.target }} --bundles app
+          else
+            npx tauri build --target ${{ matrix.target }} --no-bundle
+          fi
+
+      - name: Package (unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          out=target/${{ matrix.target }}/release
+          mkdir stage
+          cp "$out/drift" stage/
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp -R "$out/bundle/macos/Drift Buddy.app" stage/
+            codesign --force --deep -s - "stage/Drift Buddy.app" || true
+          else
+            cp "$out/drift-buddy" stage/
+          fi
+          tar -czf ${{ matrix.asset }} -C stage .
+
+      - name: Package (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = "target/${{ matrix.target }}/release"
+          New-Item -ItemType Directory stage | Out-Null
+          Copy-Item "$out/drift.exe", "$out/drift-buddy.exe" stage/
+          Compress-Archive -Path stage/* -DestinationPath ${{ matrix.asset }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
