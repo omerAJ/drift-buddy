@@ -1,0 +1,11 @@
+[package]
+name = "drift-engine"
+description = "Shared state, drift checks and status line for Drift Buddy."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
