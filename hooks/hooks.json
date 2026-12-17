@@ -1,5 +1,5 @@
 {
-  "description": "Drift Buddy: records what Claude touches, asks for a two-line recap now and then, delivers your steers, and runs drift checks in the background.",
+  "description": "Drift Buddy: records what Claude touches, asks for a two-line recap now and then, delivers your steers (waking Claude if it is idle), and runs drift checks in the background.",
   "hooks": {
     "SessionStart": [
       {
@@ -29,7 +29,15 @@
       {
         "hooks": [
           { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook"], "timeout": 5 },
-          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook", "--bg"], "async": true }
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook", "--bg"], "async": true },
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook", "--wait"], "asyncRewake": true, "timeout": 43200 }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook"], "timeout": 5 }
         ]
       }
     ],

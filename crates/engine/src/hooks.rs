@@ -130,6 +130,106 @@ fn record_tool(s: &mut Session, tool: &str, input: &Value) {
     }
 }
 
+/// `/drift-buddy:attach`, `detach`, `pause`, `resume`: done right here in the hook, so they're instant
+/// and cost no tokens. Blocking the prompt shows the reason to the user and skips the model turn.
+fn slash_command(inp: &HookInput, now: i64) -> Option<String> {
+    let mut words = inp.prompt.trim().split_whitespace();
+    let first = words.next()?.to_lowercase();
+    let cmd = first.strip_prefix("/drift-buddy:")?;
+    let arg = words.next().unwrap_or("").to_string();
+    let id = inp.session_id.as_str();
+    let model_msg;
+    let said = match cmd {
+        "model" => {
+            model_msg = set_model(&arg).ok()?;
+            model_msg.as_str()
+        }
+        "detach" => {
+            store::update_session(id, |s| {
+                touch(s, inp, now);
+                s.detached = true;
+                s.busy = false;
+            })
+            .ok()?;
+            "🫧 Buddy detached from this session. /drift-buddy:attach brings it back."
+        }
+        "attach" => {
+            store::update_session(id, |s| {
+                touch(s, inp, now);
+                s.detached = false;
+                s.recap_due = true;
+            })
+            .ok()?;
+            "🫧 Buddy's back on this session."
+        }
+        "pause" => {
+            Config::set_paused(true).ok()?;
+            "🫧 Paused everywhere. No recaps, no checks. /drift-buddy:resume wakes me."
+        }
+        "resume" => {
+            Config::set_paused(false).ok()?;
+            "🫧 Back on. Watching for drift again."
+        }
+        _ => return None,
+    };
+    Some(
+        json!({
+            "decision": "block",
+            "reason": said,
+            "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "suppressOriginalPrompt": true}
+        })
+        .to_string(),
+    )
+}
+
+/// Show or change the model used for drafts and checks. Any `claude --model` name works.
+pub fn set_model(name: &str) -> std::io::Result<String> {
+    let name = name.trim();
+    if name.is_empty() {
+        let m = Config::load().model;
+        return Ok(format!("🫧 Checks use {m}. Change it with /drift-buddy:model <name> (haiku, sonnet, opus…)."));
+    }
+    let ok = !name.is_empty() && name.len() <= 80 && name.chars().all(|c| c.is_ascii_alphanumeric() || "-._[]:@".contains(c));
+    if !ok {
+        return Ok(format!("🫧 \"{name}\" doesn't look like a model name. Try haiku, sonnet or opus."));
+    }
+    Config::update(|c| c.model = name.to_string())?;
+    Ok(format!("🫧 Checks now use {name}."))
+}
+
+/// Async-rewake hook started when Claude stops: waits while Claude is idle, and if a steer
+/// arrives it wakes Claude with it right away (exit 2 + stderr, per the hooks docs).
+/// Returns the steer text to wake with, or None once Claude is busy again or the session ends.
+pub fn wait_for_steer(inp: &HookInput) -> Option<String> {
+    use std::time::{Duration, Instant};
+    let id = inp.session_id.as_str();
+    if id.is_empty() {
+        return None;
+    }
+    let dir = paths::session_dir(id);
+    // One listener per session; a newer one replaces an older one.
+    std::thread::sleep(Duration::from_millis(800));
+    let _listening = store::lock(&dir.join(".listen.lock"), Duration::from_secs(5)).ok()?;
+    let base = store::read_session(id)?;
+    let deadline = Instant::now() + Duration::from_secs(12 * 3600);
+    while Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(500));
+        let s = store::read_session(id)?;
+        if s.ended || s.detached || s.turns != base.turns || s.total_tool_calls != base.total_tool_calls {
+            return None; // Claude moved on: the inline hooks take it from here
+        }
+        if s.steer_pending() {
+            return store::update_session(id, |s| deliver_steer(s, "right away", now_ms())).ok().flatten();
+        }
+    }
+    None
+}
+
+/// Is someone listening to wake this idle session?
+pub fn listening(id: &str) -> bool {
+    store::try_lock(&paths::session_dir(id).join(".listen.lock")).is_none()
+}
+
 /// Inline hook. Returns what to print on stdout, if anything.
 pub fn handle_sync(inp: &HookInput, cfg: &Config) -> Option<String> {
     if inp.session_id.is_empty() {
@@ -139,8 +239,20 @@ pub fn handle_sync(inp: &HookInput, cfg: &Config) -> Option<String> {
     let id = inp.session_id.as_str();
     let ev = inp.hook_event_name.as_str();
     let every = cfg.recap_every.max(1);
+    if ev == "UserPromptSubmit" {
+        if let Some(out) = slash_command(inp, now) {
+            return Some(out);
+        }
+    }
     let r = store::update_session(id, |s| -> Option<String> {
         touch(s, inp, now);
+        if s.detached {
+            if ev == "SessionEnd" {
+                s.ended = true;
+            }
+            s.busy = ev == "UserPromptSubmit" || ev == "PostToolUse";
+            return None;
+        }
         match ev {
             "SessionStart" => {
                 if inp.source == "compact" {
@@ -207,6 +319,11 @@ pub fn handle_sync(inp: &HookInput, cfg: &Config) -> Option<String> {
                 s.busy = false;
                 None
             }
+            // The turn ended on an API error: Claude is idle.
+            "StopFailure" => {
+                s.busy = false;
+                None
+            }
             _ => None,
         }
     });
@@ -222,6 +339,9 @@ pub fn handle_sync(inp: &HookInput, cfg: &Config) -> Option<String> {
 /// Cheap test, run inline by the async hook: is there slow work worth starting a worker for?
 pub fn bg_has_work(inp: &HookInput, cfg: &Config) -> bool {
     if inp.session_id.is_empty() || (cfg.paused && inp.hook_event_name != "SessionStart") {
+        return false;
+    }
+    if inp.hook_event_name != "SessionStart" && store::read_session(&inp.session_id).map(|s| s.detached).unwrap_or(false) {
         return false;
     }
     match inp.hook_event_name.as_str() {
@@ -381,7 +501,10 @@ mod tests {
     use super::*;
     use crate::model::{Goal, Steer};
 
+    static ENV: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     fn with_home<F: FnOnce()>(f: F) {
+        let _g = ENV.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("drift-test-{}-{}", std::process::id(), now_ms()));
         std::env::set_var("DRIFT_BUDDY_HOME", &dir);
         f();
@@ -390,6 +513,40 @@ mod tests {
 
     fn input(ev: &str) -> HookInput {
         HookInput { session_id: "s1".into(), hook_event_name: ev.into(), cwd: "/x/auth-sync".into(), ..Default::default() }
+    }
+
+    #[test]
+    fn slash_commands_and_wake() {
+        with_home(|| {
+            let cfg = Config::default();
+            let mut p = input("UserPromptSubmit");
+            p.prompt = "/drift-buddy:detach".into();
+            assert!(handle_sync(&p, &cfg).unwrap().contains("detached"));
+            assert!(store::read_session("s1").unwrap().detached);
+            p.prompt = "keep going".into();
+            assert!(handle_sync(&p, &cfg).is_none());
+            assert!(crate::statusline::render_for("s1").contains("off here"));
+            p.prompt = "/drift-buddy:attach".into();
+            assert!(handle_sync(&p, &cfg).unwrap().contains("back"));
+            p.prompt = "/drift-buddy:model sonnet".into();
+            assert!(handle_sync(&p, &cfg).unwrap().contains("sonnet"));
+            assert_eq!(Config::load().model, "sonnet");
+            p.prompt = "/pause".into(); // other plugins' commands are left alone
+            assert!(handle_sync(&p, &cfg).map(|o| !o.contains("block")).unwrap_or(true));
+
+            // Idle session: a steer wakes Claude right away.
+            let t = std::thread::spawn(|| {
+                std::thread::sleep(std::time::Duration::from_millis(1500));
+                store::update_session("s1", |s| {
+                    s.steer = Some(Steer { id: "w".into(), note: "Back to sync".into(), sent_at: 1, ..Default::default() });
+                })
+                .unwrap();
+            });
+            let woke = wait_for_steer(&input("Stop")).unwrap();
+            t.join().unwrap();
+            assert!(woke.contains("Back to sync"));
+            assert_eq!(store::read_session("s1").unwrap().steer.unwrap().delivered_via.as_deref(), Some("right away"));
+        });
     }
 
     #[test]

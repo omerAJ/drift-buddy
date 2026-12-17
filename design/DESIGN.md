@@ -67,7 +67,7 @@ Between the **Goal** card and the **Claude is…** card is a short line with the
 2. A tracker shows **Sent → Delivered → Rechecked**, with real timestamps.
 3. After the recheck, the face relaxes. No confetti.
 
-If Claude is idle, the steer waits for your next message (or goes straight in if a channel is enabled). Say this plainly in the UI.
+If Claude is idle, the steer wakes it right away (an `asyncRewake` hook listens while Claude waits). Say this plainly in the UI.
 
 ## Status line
 

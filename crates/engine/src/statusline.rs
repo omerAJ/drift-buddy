@@ -23,6 +23,7 @@ pub fn render_for(id: &str) -> String {
         return format!("{DIM}‖ buddy paused{RESET}");
     }
     match store::read_session(id) {
+        Some(s) if s.detached => format!("{DIM}‖ buddy off here · /drift-buddy:attach{RESET}"),
         Some(s) => render(&s, now_ms()),
         None => format!("{DIM}? can't see this session yet · start a new one{RESET}"),
     }

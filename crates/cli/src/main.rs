@@ -13,10 +13,13 @@ const HELP: &str = "🫧 drift: Drift Buddy's little helper
   drift steer <session> <note>   send a steer without the window
   drift pause        turn the buddy off (no recaps, no checks)
   drift resume       turn it back on
+  drift detach <session>   buddy off for one session (or /drift-buddy:detach)
+  drift attach <session>   and back on (or /drift-buddy:attach)
+  drift model [name]       show or set the model for checks (default haiku)
   drift uninstall    remove the status line and buddy data
 
 Claude Code runs these for you:
-  drift hook [--bg]  hook entry point
+  drift hook [--bg|--wait]  hook entry point
   drift statusline   status line";
 
 fn main() {
@@ -25,10 +28,22 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let cmd = args.first().map(String::as_str).unwrap_or("");
     let code = match cmd {
+        "hook" if args.iter().any(|a| a == "--wait") => run_wait(),
         "hook" => {
             run_hook(args.iter().any(|a| a == "--bg"));
             0
         }
+        "attach" | "detach" => attach(cmd == "attach", &args[1..]),
+        "model" => match hooks::set_model(args.get(1).map(String::as_str).unwrap_or("")) {
+            Ok(msg) => {
+                println!("{}", msg.replace("/drift-buddy:model <name>", "`drift model <name>`"));
+                0
+            }
+            Err(e) => {
+                println!("Couldn't save that ({e}). Try again.");
+                1
+            }
+        },
         "work" => {
             if let Some(f) = args.get(1) {
                 run_worker(f);
@@ -183,9 +198,7 @@ fn cli_steer(args: &[String]) -> i32 {
         return 1;
     };
     let note = args[1..].join(" ");
-    let sessions = store::list_sessions();
-    let hit = sessions.iter().find(|s| s.id == *who || s.id.starts_with(who.as_str())).or_else(|| sessions.iter().find(|s| s.name == *who));
-    let Some(s) = hit else {
+    let Some(s) = find_session(who) else {
         println!("No session called \"{who}\". Try `drift status`.");
         return 1;
     };
@@ -194,12 +207,66 @@ fn cli_steer(args: &[String]) -> i32 {
             println!("🫧 Sent. It reaches Claude after its next step.");
             0
         }
+        Ok(()) if hooks::listening(&s.id) => {
+            println!("🫧 Sent. Claude was idle, so it's waking up with it now.");
+            0
+        }
         Ok(()) => {
             println!("🫧 Sent. Claude's idle, so it goes in with your next message.");
             0
         }
         Err(e) => {
             println!("Couldn't save the steer ({e}). Try again.");
+            1
+        }
+    }
+}
+
+/// Listens while Claude is idle; exit 2 with the steer on stderr wakes it (asyncRewake).
+fn run_wait() -> i32 {
+    if std::env::var_os(llm::CHILD_ENV).is_some() {
+        return 0;
+    }
+    let raw = read_stdin();
+    let Ok(inp) = serde_json::from_str::<hooks::HookInput>(&raw) else { return 0 };
+    match std::panic::catch_unwind(|| hooks::wait_for_steer(&inp)) {
+        Ok(Some(text)) => {
+            eprintln!("{text}");
+            2
+        }
+        _ => 0,
+    }
+}
+
+fn find_session(who: &str) -> Option<drift_engine::Session> {
+    let sessions = store::list_sessions();
+    sessions
+        .iter()
+        .find(|s| s.id == who || s.id.starts_with(who))
+        .or_else(|| sessions.iter().find(|s| s.name == who))
+        .cloned()
+}
+
+fn attach(on: bool, args: &[String]) -> i32 {
+    let Some(who) = args.first() else {
+        println!("Which session? Try `drift status`, or type /drift-buddy:{} inside it.", if on { "attach" } else { "detach" });
+        return 1;
+    };
+    let Some(s) = find_session(who) else {
+        println!("No session called \"{who}\". Try `drift status`.");
+        return 1;
+    };
+    match store::update_session(&s.id, |s| s.detached = !on) {
+        Ok(()) if on => {
+            println!("🫧 Back on {}.", s.name);
+            0
+        }
+        Ok(()) => {
+            println!("🫧 Detached from {}.", s.name);
+            0
+        }
+        Err(e) => {
+            println!("Couldn't save that ({e}). Try again.");
             1
         }
     }

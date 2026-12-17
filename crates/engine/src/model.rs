@@ -187,6 +187,8 @@ pub struct Session {
     pub started_at: i64,
     pub last_event_at: i64,
     pub ended: bool,
+    /// The human turned the buddy off for this session (/drift-buddy:detach).
+    pub detached: bool,
     /// Claude is mid-turn (between a prompt and Stop).
     pub busy: bool,
     pub turns: u32,
