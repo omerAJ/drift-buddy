@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drift Buddy steer flow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1040px; height: 350px; box-sizing: border-box; padding: 28px 32px 32px; background: #0E0E13; color: #F3F1EA; font-family: Inter, system-ui, sans-serif; border-radius: 24px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px">Steering, start to finish</h1>
+    <p style="margin: 0; font-size: 14px; color: #B3B1C2">You fix the drift. The buddy only carries your note and shows you it landed.</p>
+  </div>
+  <div style="display: flex; align-items: stretch; gap: 14px">
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: #15151C; border: 2px solid #FFB547">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <dc-import name="Face" mood="drifting" size="{{ 40 }}" hint-size="40px,40px"></dc-import>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2">1 · YOU WRITE</span>
+          <span style="font-size: 14px; font-weight: 600; color: #FFB547">Drifting</span>
+        </div>
+      </div>
+      <div style="flex-grow: 1; box-sizing: border-box; border-radius: 12px; border: 1px solid #8A889C; background: #1F1F29; padding: 10px 12px; font-size: 13px; line-height: 1.4">Toolbar can wait. Back to the merge bug in sync.ts.</div>
+      <div style="font-size: 12px; line-height: 1.35; color: #8A889C">Goes with the goal and what drifted.</div>
+      <div style="height: 40px; border-radius: 12px; background: #FFB547; color: #15151C; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">Send steer</div>
+    </div>
+
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A889C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="align-self: center; flex-shrink: 0"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: #15151C; border: 2px solid #FFB547">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <dc-import name="Face" mood="drifting" size="{{ 40 }}" hint-size="40px,40px"></dc-import>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2">2 · IT LANDS</span>
+          <span style="font-size: 14px; font-weight: 600; color: #FFB547">Drifting</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #1F1F29; flex-grow: 1">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #FFB547"></span>Sent <span style="color: #8A889C; font-size: 12px">13:42:01</span></div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #FFB547"></span>Delivered <span style="color: #8A889C; font-size: 12px">after its next tool call</span></div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #8A889C"><span style="width: 10px; height: 10px; border-radius: 5px; border: 2px solid #8A889C; box-sizing: border-box"></span>Rechecking at end of turn…</div>
+      </div>
+      <div style="font-size: 12px; line-height: 1.35; color: #8A889C">Claude idle? It waits for your next message, or goes straight in if a channel is on.</div>
+    </div>
+
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A889C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="align-self: center; flex-shrink: 0"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: #15151C; border: 2px solid #282834">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <dc-import name="Face" mood="ongoal" size="{{ 40 }}" hint-size="40px,40px"></dc-import>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2">3 · RECHECKED</span>
+          <span style="font-size: 14px; font-weight: 600; color: #7CE0B5">Back on goal</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: #1F1F29; border: 1.5px solid #7CE0B5; flex-grow: 1">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2">CLAUDE IS…</span>
+        <span style="font-size: 13px; line-height: 1.4">“Back on the merge-conflict bug in sync.ts.”</span>
+        <span style="font-size: 12px; color: #B3B1C2"><span style="color: #7CE0B5">→</span> step 3 of 5 for offline sync</span>
+      </div>
+      <div style="font-size: 12px; line-height: 1.35; color: #8A889C">No confetti. The face just relaxes.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":350}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

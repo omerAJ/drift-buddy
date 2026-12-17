@@ -1,0 +1,12 @@
+{
+  "name": "drift-buddy",
+  "owner": { "name": "omerAJ" },
+  "metadata": { "description": "Drift Buddy: a little face that shows when Claude forgets the plan." },
+  "plugins": [
+    {
+      "name": "drift-buddy",
+      "source": "./",
+      "description": "A little face in the corner that tells you when Claude forgets the plan."
+    }
+  ]
+}

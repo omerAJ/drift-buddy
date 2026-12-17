@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drift Buddy status line</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 900px; height: 230px; box-sizing: border-box; padding: 18px 22px; background: #0A0A0E; color: #C9C7D6; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.5; border-radius: 14px; display: flex; flex-direction: column; gap: 10px">
+  <div style="font-size: 11px; color: #8A889C; text-transform: uppercase; letter-spacing: 0.08em">Status line · one per mood · a glyph per mood, not just a colour</div>
+  <div><span style="color: #7CE0B5">✓ on goal</span> · merge bug in sync.ts → step 3 of 5 · rules 3/3</div>
+  <div><span style="color: #8AB4FF">↗ exploring</span> · CRDT docs → pick a merge strategy · side quest 3t</div>
+  <div><span style="color: #FFB547">~ drifting</span> · toolbar spacing → no link to goal · steer in buddy</div>
+  <div><span style="color: #FF7A7A">✗ lost</span> · Bun → npm · breaks “Use Bun”</div>
+  <div><span style="color: #8A889C">z asleep</span> · idle 42m · goal: Ship offline sync for the notes app…</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":230}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

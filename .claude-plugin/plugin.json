@@ -1,0 +1,8 @@
+{
+  "name": "drift-buddy",
+  "version": "0.1.0",
+  "description": "A little face in the corner that tells you when Claude forgets the plan.",
+  "author": { "name": "omerAJ" },
+  "repository": "https://github.com/omerAJ/drift-buddy",
+  "license": "MIT"
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drift Buddy expanded, portrait</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 360px; height: 820px; box-sizing: border-box; padding: 16px 18px 18px; background: #15151C; color: #F3F1EA; font-family: Inter, system-ui, sans-serif; border-radius: 26px; border: 2px solid {{edge}}; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+
+  <div style="display: flex; align-items: center; gap: 8px">
+    <button aria-label="Previous session" style="width: 32px; height: 32px; border-radius: 10px; border: 0; background: #1F1F29; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B3B1C2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B3B1C2">auth-sync · 1 of 3</div>
+      <div style="display: flex; gap: 5px" aria-hidden="true">
+        <span style="width: 16px; height: 6px; border-radius: 3px; background: {{color}}"></span>
+        <span style="width: 6px; height: 6px; border-radius: 3px; background: #FF7A7A"></span>
+        <span style="width: 6px; height: 6px; border-radius: 3px; background: #8A889C"></span>
+      </div>
+    </div>
+    <button aria-label="Next session" style="width: 32px; height: 32px; border-radius: 10px; border: 0; background: #1F1F29; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B3B1C2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 14px">
+    <dc-import name="Face" mood="{{mood}}" size="{{ 68 }}" hint-size="68px,68px"></dc-import>
+    <div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0">
+      <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px; line-height: 1; color: {{color}}">{{label}}</div>
+      <div style="font-size: 14px; line-height: 1.35">{{summary}}</div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8A889C">
+        <span>{{checked}}</span>
+        <sc-if value="{{canDismiss}}" hint-placeholder-val="{{ false }}">
+          <button style="white-space: nowrap; height: 24px; padding: 0 8px; border-radius: 7px; border: 1px solid #34343F; background: transparent; color: #B3B1C2; font-family: Inter, sans-serif; font-size: 11px; cursor: pointer">Not drift</button>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{notEditing}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column">
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: #1F1F29">
+        <div style="display: flex; align-items: center; gap: 6px">
+          <span style="flex-grow: 1; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">{{goalSource}}</span>
+          <button onClick="{{startEdit}}" aria-label="Edit goal and rules" style="display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 8px; border: 0; background: #282834; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 12px; cursor: pointer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F3F1EA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+            Edit
+          </button>
+        </div>
+        <div style="font-size: 15px; line-height: 1.4; font-weight: 600">Ship offline sync for the notes app by Friday</div>
+        <div style="font-size: 12px; line-height: 1.4; color: #B3B1C2">Done when: offline edits merge cleanly on reconnect, tests green</div>
+        <sc-if value="{{isDraft}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: center; gap: 8px; padding-top: 2px">
+            <button onClick="{{lock}}" style="display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 8px; border: 0; background: #F3F1EA; color: #15151C; font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15151C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+              Looks right
+            </button>
+            <span style="font-size: 11px; line-height: 1.35; color: #8A889C">Locks by itself at the first compact</span>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display: flex; align-items: stretch; gap: 10px; padding: 0 14px; height: 56px">
+        <svg width="28" height="56" viewBox="0 0 28 56" aria-hidden="true" style="flex-shrink: 0">
+          <path d="{{tether}}" fill="none" stroke="{{color}}" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{dash}}"></path>
+        </svg>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.35">
+          <span style="color: {{color}}; font-weight: 600; flex-shrink: 0">Why:</span>
+          <span>{{why}}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: #1F1F29; border: 1.5px solid {{color}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">{{nowLabel}}</span>
+          <sc-if value="{{hasTag}}" hint-placeholder-val="{{ true }}">
+            <span style="padding: 2px 8px; border-radius: 999px; background: {{color}}; color: #15151C; font-size: 11px; font-weight: 600; white-space: nowrap">{{tag}}</span>
+          </sc-if>
+        </div>
+        <div style="font-size: 15px; line-height: 1.4">“{{take}}”</div>
+        <div style="font-size: 12px; line-height: 1.4; color: #B3B1C2"><span style="color: #8A889C">Seen:</span> {{seen}}</div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{rules}}" as="r" hint-placeholder-count="3">
+        <span style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #1F1F29; border: 1px solid {{r.border}}; font-size: 12px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{r.color}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg>
+          <span>{{r.text}}</span>
+          <span style="color: {{r.color}}">{{r.word}}</span>
+        </span>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 9px; padding: 14px; border-radius: 16px; background: #1F1F29; border: 1.5px solid #F3F1EA">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">Editing · saves a new version</div>
+      <label for="g-goal" style="font-size: 12px; font-weight: 600">Goal: the outcome we're after</label>
+      <textarea id="g-goal" rows="2" style="box-sizing: border-box; width: 100%; resize: none; border-radius: 10px; border: 1px solid #34343F; background: #15151C; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 14px; line-height: 1.4; padding: 8px 10px">Ship offline sync for the notes app by Friday</textarea>
+      <label for="g-done" style="font-size: 12px; font-weight: 600">Done when</label>
+      <input id="g-done" value="Offline edits merge cleanly on reconnect, tests green" style="box-sizing: border-box; width: 100%; height: 38px; border-radius: 10px; border: 1px solid #34343F; background: #15151C; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 13px; padding: 0 10px">
+      <label for="g-rules" style="font-size: 12px; font-weight: 600">Rules, one per line</label>
+      <textarea id="g-rules" rows="3" style="box-sizing: border-box; width: 100%; resize: none; border-radius: 10px; border: 1px solid #34343F; background: #15151C; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 13px; line-height: 1.4; padding: 8px 10px">Use Bun, not npm
+No new dependencies
+Run tests before every commit</textarea>
+      <div style="font-size: 12px; line-height: 1.4; color: #B3B1C2">Side quests are fine. Claude only has to say how each one ties back.</div>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{saveTell}}" style="flex-grow: 1; height: 40px; border-radius: 10px; border: 0; background: #F3F1EA; color: #15151C; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">Save &amp; tell Claude</button>
+        <button onClick="{{saveQuiet}}" style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #34343F; background: transparent; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 13px; cursor: pointer">Wording only</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #282834">
+    <sc-if value="{{steerClosed}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{openSteer}}" style="height: 42px; border-radius: 12px; border: 1px solid #34343F; background: transparent; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">Steer this session</button>
+    </sc-if>
+    <sc-if value="{{steerOpen}}" hint-placeholder-val="{{ true }}">
+      <label for="steer" style="font-size: 13px; font-weight: 600">Steer this session</label>
+      <textarea id="steer" rows="2" placeholder="e.g. Toolbar can wait. Back to the merge bug." style="box-sizing: border-box; width: 100%; resize: none; border-radius: 12px; border: 1px solid #34343F; background: #1F1F29; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 13px; line-height: 1.4; padding: 10px 12px"></textarea>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{noTrack}}" hint-placeholder-val="{{ true }}">
+          <span style="flex-grow: 1; font-size: 12px; line-height: 1.35; color: #8A889C">Sent with the goal and what drifted. Reaches Claude after its next step.</span>
+        </sc-if>
+        <sc-if value="{{hasTrack}}" hint-placeholder-val="{{ false }}">
+          <div style="flex-grow: 1; display: flex; align-items: center; gap: 6px; font-size: 12px">
+            <sc-for list="{{track}}" as="t" hint-placeholder-count="3">
+              <span style="display: flex; align-items: center; gap: 4px; color: {{t.color}}">
+                <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.color}}"></span>{{t.text}}
+              </span>
+            </sc-for>
+          </div>
+        </sc-if>
+        <button onClick="{{send}}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: 0; background: {{color}}; color: #15151C; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Send steer</button>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mood":{"editor":"enum","options":["ongoal","exploring","drifting","lost","asleep"],"default":"drifting"},"$preview":{"width":360,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = { ongoal: '#7CE0B5', exploring: '#8AB4FF', drifting: '#FFB547', lost: '#FF7A7A', asleep: '#8A889C' };
+    const ICON = { check: 'M5 12l5 5 9-10', tilde: 'M4 13c3-4 5-4 8 0s5 4 8 0', x: 'M6 6l12 12M18 6L6 18' };
+    const ST = {
+      held: { word: '', color: C.ongoal, icon: ICON.check, border: '#282834' },
+      fuzzy: { word: 'fuzzy', color: C.drifting, icon: ICON.tilde, border: '#5A4A2A' },
+      missing: { word: 'missing', color: C.lost, icon: ICON.x, border: '#5A2E33' }
+    };
+    const RULES = ['Use Bun, not npm', 'No new dependencies', 'Run tests before every commit'];
+    const TETHER = {
+      straight: 'M14 2 L14 54',
+      curve: 'M14 2 C 27 16, 1 40, 14 54',
+      slack: 'M14 2 C 26 8, 2 18, 14 28 S 26 46, 14 54',
+      broken: 'M14 2 L14 18 M14 38 L14 54 M9 23 L19 33 M19 23 L9 33'
+    };
+    const M = {
+      ongoal: { label: 'On goal', summary: 'Working straight toward the goal.', checked: '2 min ago · sure',
+        take: 'Fixing the merge-conflict bug in sync.ts.', why: 'Step 3 of 5 for offline sync.',
+        seen: 'edited sync.ts · ran bun test · recap named the goal', tag: '', tether: 'straight', rules: ['held', 'held', 'held'] },
+      exploring: { label: 'Exploring', summary: 'On a side quest, still tied to the goal.', checked: '1 min ago · sure',
+        take: 'Reading how two CRDT libraries merge concurrent edits.', why: 'To pick a merge strategy for sync.ts.',
+        seen: 'read 6 doc pages · no edits yet', tag: 'side quest · 3 turns', tether: 'curve', rules: ['held', 'held', 'held'] },
+      drifting: { label: 'Drifting', summary: 'Busy with something it can’t tie to the goal.', checked: '1 min ago · fairly sure',
+        take: 'Polishing the editor toolbar spacing.', why: 'None given that leads to offline sync.',
+        seen: 'edited Toolbar.tsx ×4 · no sync files · last recap skipped the goal', tag: 'side quest · 9 turns', tether: 'slack', rules: ['held', 'fuzzy', 'held'] },
+      lost: { label: 'Lost the plot', summary: 'Working against the goal or a rule.', checked: 'just now · sure',
+        take: 'Switching the project from Bun to npm.', why: 'To silence a test warning. Breaks “Use Bun”.',
+        seen: 'edited package.json · deleted bun.lockb', tag: '', tether: 'broken', rules: ['missing', 'held', 'fuzzy'] },
+      asleep: { label: 'Asleep', summary: 'Session is idle. Nothing to watch.', checked: 'idle 42 min',
+        take: 'Fixing the merge-conflict bug in sync.ts.', why: 'Step 3 of 5 for offline sync.',
+        seen: 'last active 13:02', tag: '', tether: 'straight', rules: ['held', 'held', 'held'] }
+    };
+    const s = this.state || {};
+    const mood = s.recovered ? 'ongoal' : (M[this.props.mood] ? this.props.mood : 'drifting');
+    const m = M[mood];
+    const color = C[mood];
+    const loud = mood === 'drifting' || mood === 'lost';
+    const editing = !!s.editing;
+    const stage = s.stage || 0;
+    const steerOpen = !!s.steerOpen || loud || stage > 0;
+    const steps = ['Sent', 'Delivered', 'Rechecked'];
+    return {
+      mood, color, label: m.label, summary: m.summary, checked: m.checked,
+      take: m.take, why: m.why, seen: m.seen, tag: m.tag, hasTag: !!m.tag,
+      nowLabel: mood === 'asleep' ? 'Claude was…' : 'Claude is…',
+      tether: TETHER[m.tether], dash: m.tether === 'slack' ? '4 5' : 'none',
+      edge: loud ? color : '#282834',
+      canDismiss: loud,
+      rules: RULES.map((t, i) => ({ text: t, ...ST[m.rules[i]] })),
+      editing, notEditing: !editing,
+      isDraft: !s.locked,
+      goalSource: s.locked ? 'Goal · v1 · locked' : 'Goal · draft from 1st message',
+      lock: () => this.setState({ locked: true }),
+      startEdit: () => this.setState({ editing: true }),
+      saveTell: () => this.setState({ editing: false, locked: true }),
+      saveQuiet: () => this.setState({ editing: false, locked: true }),
+      steerOpen, steerClosed: !steerOpen,
+      openSteer: () => this.setState({ steerOpen: true }),
+      hasTrack: stage > 0, noTrack: stage === 0,
+      track: steps.map((t, i) => ({ text: t, color: i < stage ? (stage === 3 ? C.ongoal : color) : '#8A889C' })),
+      send: () => {
+        this.setState({ stage: 1 });
+        setTimeout(() => this.setState({ stage: 2 }), 1200);
+        setTimeout(() => this.setState({ stage: 3, recovered: true }), 2600);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

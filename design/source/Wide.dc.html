@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drift Buddy expanded, landscape</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 880px; height: 380px; box-sizing: border-box; padding: 16px; background: #15151C; color: #F3F1EA; font-family: Inter, system-ui, sans-serif; border-radius: 26px; border: 2px solid #FFB547; display: flex; gap: 16px; overflow: hidden">
+
+  <div style="width: 200px; flex-shrink: 0; border-radius: 20px; background: #1F1F29; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 14px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2">
+      <button aria-label="Previous session" style="width: 24px; height: 24px; border-radius: 7px; border: 0; background: #282834; color: #B3B1C2; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#B3B1C2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      auth-sync · 1/3
+      <button aria-label="Next session" style="width: 24px; height: 24px; border-radius: 7px; border: 0; background: #282834; color: #B3B1C2; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#B3B1C2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+    </div>
+    <div style="margin-top: 8px"><dc-import name="Face" mood="drifting" size="{{ 96 }}" hint-size="96px,96px"></dc-import></div>
+    <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px; line-height: 1; color: #FFB547">Drifting</div>
+    <div style="font-size: 13px; line-height: 1.35; text-align: center">Busy with something it can’t tie to the goal.</div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #8A889C">
+      <span>1 min ago · fairly sure</span>
+      <button style="white-space: nowrap; height: 24px; padding: 0 7px; border-radius: 6px; border: 1px solid #34343F; background: transparent; color: #B3B1C2; font-family: Inter, sans-serif; font-size: 11px; cursor: pointer">Not drift</button>
+    </div>
+  </div>
+
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <div style="display: flex; flex-direction: column; gap: 5px; padding: 11px 14px; border-radius: 16px; background: #1F1F29">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">Goal · v1 · locked</div>
+      <div style="font-size: 15px; line-height: 1.35; font-weight: 600">Ship offline sync for the notes app by Friday</div>
+      <div style="font-size: 12px; line-height: 1.35; color: #B3B1C2">Done when: offline edits merge cleanly on reconnect, tests green</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 50px">
+      <svg width="28" height="50" viewBox="0 0 28 56" aria-hidden="true" style="flex-shrink: 0"><path d="M14 2 C 26 8, 2 18, 14 28 S 26 46, 14 54" fill="none" stroke="#FFB547" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"></path></svg>
+      <span style="font-size: 13px"><span style="color: #FFB547; font-weight: 600">Why:</span> None given that leads to offline sync.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 5px; padding: 11px 14px; border-radius: 16px; background: #1F1F29; border: 1.5px solid #FFB547">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">Claude is…</span>
+        <span style="padding: 2px 8px; border-radius: 999px; background: #FFB547; color: #15151C; font-size: 11px; font-weight: 600">side quest · 9 turns</span>
+      </div>
+      <div style="font-size: 15px; line-height: 1.35">“Polishing the editor toolbar spacing.”</div>
+      <div style="font-size: 12px; line-height: 1.35; color: #B3B1C2"><span style="color: #8A889C">Seen:</span> edited Toolbar.tsx ×4 · no sync files · recap skipped the goal</div>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px">
+      <span style="display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: #1F1F29; border: 1px solid #282834; font-size: 12px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7CE0B5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Use Bun</span>
+      <span style="display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: #1F1F29; border: 1px solid #5A4A2A; font-size: 12px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c3-4 5-4 8 0s5 4 8 0"></path></svg>No new deps <span style="color: #FFB547">fuzzy</span></span>
+      <span style="display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: #1F1F29; border: 1px solid #282834; font-size: 12px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7CE0B5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Tests first</span>
+    </div>
+  </div>
+
+  <div style="width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+    <label for="steer-wide" style="font-size: 13px; font-weight: 600">Steer this session</label>
+    <textarea id="steer-wide" placeholder="e.g. Toolbar can wait. Back to the merge bug." style="flex-grow: 1; box-sizing: border-box; width: 100%; resize: none; border-radius: 12px; border: 1px solid #34343F; background: #1F1F29; color: #F3F1EA; font-family: Inter, sans-serif; font-size: 13px; line-height: 1.4; padding: 10px 12px"></textarea>
+    <div style="font-size: 11px; line-height: 1.35; color: #8A889C">Sent with the goal and what drifted.</div>
+    <button style="height: 42px; border-radius: 12px; border: 0; background: #FFB547; color: #15151C; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">Send steer</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":380}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buddy face</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<svg width="{{size}}" height="{{size}}" viewBox="0 0 64 64" role="img" aria-label="{{label}}" style="display: block; flex-shrink: 0">
+  <rect x="4" y="6" width="56" height="52" rx="24" fill="{{color}}"></rect>
+  <sc-if value="{{normalEyes}}" hint-placeholder-val="{{ true }}">
+    <ellipse cx="24" cy="28" rx="4" ry="5" fill="#15151C"></ellipse>
+    <ellipse cx="40" cy="28" rx="4" ry="5" fill="#15151C"></ellipse>
+  </sc-if>
+  <sc-if value="{{lookEyes}}" hint-placeholder-val="{{ false }}">
+    <ellipse cx="27" cy="25" rx="4" ry="5" fill="#15151C"></ellipse>
+    <ellipse cx="43" cy="25" rx="4" ry="5" fill="#15151C"></ellipse>
+  </sc-if>
+  <sc-if value="{{sleepEyes}}" hint-placeholder-val="{{ false }}">
+    <path d="M19 29 Q24 33 29 29 M35 29 Q40 33 45 29" fill="none" stroke="#15151C" stroke-width="3" stroke-linecap="round"></path>
+  </sc-if>
+  <sc-if value="{{brows}}" hint-placeholder-val="{{ false }}">
+    <path d="M17 23 L27 19 M47 23 L37 19" fill="none" stroke="#15151C" stroke-width="3" stroke-linecap="round"></path>
+  </sc-if>
+  <path d="{{mouth}}" fill="none" stroke="#15151C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mood":{"editor":"enum","options":["ongoal","exploring","drifting","lost","asleep","unknown"],"default":"ongoal"},"size":{"editor":"int","default":64,"min":16,"max":240},"$preview":{"width":64,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const F = {
+      ongoal: { color: '#7CE0B5', mouth: 'M22 39 Q32 48 42 39', eyes: 'normal', label: 'On goal' },
+      exploring: { color: '#8AB4FF', mouth: 'M30 42 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', eyes: 'look', label: 'Exploring' },
+      drifting: { color: '#FFB547', mouth: 'M22 41 Q27 36 32 41 Q37 46 42 41', eyes: 'normal', label: 'Drifting' },
+      lost: { color: '#FF7A7A', mouth: 'M23 45 Q32 36 41 45', eyes: 'normal', label: 'Lost the plot', brows: true },
+      asleep: { color: '#8A889C', mouth: 'M27 42 L37 42', eyes: 'sleep', label: 'Asleep' },
+      unknown: { color: '#8A889C', mouth: 'M27 40 Q27 35 32 35 Q37 35 37 39 Q37 42 32 43 L32 46', eyes: 'normal', label: 'Can’t see this session' }
+    };
+    const f = F[this.props.mood] || F.ongoal;
+    return {
+      size: this.props.size ?? 64, color: f.color, mouth: f.mouth, label: f.label,
+      normalEyes: f.eyes === 'normal', lookEyes: f.eyes === 'look', sleepEyes: f.eyes === 'sleep',
+      brows: !!f.brows
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drift Buddy sizes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 900px; height: 560px; box-sizing: border-box; padding: 32px; background: #0E0E13; color: #F3F1EA; font-family: Inter, system-ui, sans-serif; border-radius: 24px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px">Three sizes, same face</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.4; color: #B3B1C2">The face stays top-left at every size. Resize the window and it steps between these.</p>
+  </div>
+  <div style="display: flex; gap: 40px; align-items: flex-start">
+
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">Minimal</div>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 30px; background: #15151C; border: 1px solid #282834">
+        <div style="padding: 3px; border-radius: 22px; border: 2px solid #FF7A7A"><dc-import name="Face" mood="lost" size="{{ 40 }}" hint-size="40px,40px"></dc-import></div>
+        <div style="padding: 3px; border-radius: 22px; border: 2px solid #FFB547"><dc-import name="Face" mood="drifting" size="{{ 40 }}" hint-size="40px,40px"></dc-import></div>
+        <div style="padding: 3px; border-radius: 22px; border: 2px solid transparent"><dc-import name="Face" mood="exploring" size="{{ 40 }}" hint-size="40px,40px"></dc-import></div>
+        <div style="padding: 3px; border-radius: 22px; border: 2px solid transparent"><dc-import name="Face" mood="ongoal" size="{{ 40 }}" hint-size="40px,40px"></dc-import></div>
+        <div style="padding: 3px; border-radius: 22px; border: 2px solid transparent"><dc-import name="Face" mood="asleep" size="{{ 40 }}" hint-size="40px,40px"></dc-import></div>
+      </div>
+      <div style="font-size: 12px; color: #8A889C; text-align: center; width: 96px; line-height: 1.35">A dock of faces. A ring means it needs you.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; width: 380px">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">Compact</div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 12px; height: 60px; box-sizing: border-box; padding: 0 16px 0 10px; border-radius: 30px; background: #15151C; border: 1.5px solid {{r.border}}">
+          <dc-import name="Face" mood="{{r.mood}}" size="{{ 40 }}" hint-size="40px,40px"></dc-import>
+          <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600; color: {{r.color}}">{{r.label}}</span>
+            <span style="font-size: 12px; color: #B3B1C2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.line}}</span>
+          </div>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8A889C">{{r.session}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B3B1C2; text-transform: uppercase; letter-spacing: 0.06em">Expanded</div>
+      <div style="font-size: 13px; line-height: 1.5; color: #D6D4E0">The full window: goal, tether, Claude's take, rules and the steer box. See the portrait and landscape artboards.</div>
+      <div style="font-size: 13px; line-height: 1.5; color: #D6D4E0">It never pops itself open. It only moves up a size when you hover, or after two checks in a row say Drifting.</div>
+      <div style="font-size: 13px; line-height: 1.5; color: #D6D4E0">One line in Compact always reads <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">doing → why</span>.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = { ongoal: '#7CE0B5', exploring: '#8AB4FF', drifting: '#FFB547', lost: '#FF7A7A', asleep: '#8A889C' };
+    const rows = [
+      { mood: 'lost', label: 'Lost the plot', line: 'Bun → npm · breaks “Use Bun”', session: 'api-migrate' },
+      { mood: 'drifting', label: 'Drifting', line: 'Toolbar spacing → no link to goal', session: 'auth-sync' },
+      { mood: 'exploring', label: 'Exploring', line: 'CRDT docs → pick a merge strategy', session: 'auth-sync' },
+      { mood: 'ongoal', label: 'On goal', line: 'Merge bug in sync.ts → step 3 of 5', session: 'docs-site' },
+      { mood: 'asleep', label: 'Asleep', line: 'Idle 42 min', session: 'scratch' }
+    ];
+    return {
+      rows: rows.map((r) => ({ ...r, color: C[r.mood], border: (r.mood === 'lost' || r.mood === 'drifting') ? C[r.mood] : '#282834' }))
+    };
+  }
+}
+</script>
+</body>
+</html>
