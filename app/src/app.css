@@ -1,0 +1,60 @@
+:root {
+  --bg: #15151c;
+  --deep: #0e0e13;
+  --surface: #1f1f29;
+  --raised: #282834;
+  --line: #34343f;
+  --text: #f3f1ea;
+  --text-2: #b3b1c2;
+  --text-3: #8a889c;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--text);
+  font: 14px/1.4 Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+textarea,
+input {
+  user-select: text;
+  outline: none;
+}
+
+textarea:focus,
+input:focus {
+  border-color: var(--text-3) !important;
+}
+
+button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--text-2);
+  outline-offset: 2px;
+}
+
+.label {
+  font: 11px "JetBrains Mono", monospace;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--raised);
+  border-radius: 3px;
+}
