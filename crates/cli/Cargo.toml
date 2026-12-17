@@ -1,0 +1,15 @@
+[package]
+name = "drift"
+description = "Drift Buddy's hooks, status line and setup."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "drift"
+path = "src/main.rs"
+
+[dependencies]
+drift-engine.workspace = true
+serde_json.workspace = true

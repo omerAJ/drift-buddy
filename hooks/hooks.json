@@ -1,0 +1,44 @@
+{
+  "description": "Drift Buddy: records what Claude touches, asks for a two-line recap now and then, delivers your steers, and runs drift checks in the background.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook"], "timeout": 5 },
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook", "--bg"], "async": true }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook"], "timeout": 5 },
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook", "--bg"], "async": true }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook"], "timeout": 5 },
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook", "--bg"], "async": true }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook"], "timeout": 5 },
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook", "--bg"], "async": true }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PLUGIN_DATA}/bin/drift", "args": ["hook"], "timeout": 5 }
+        ]
+      }
+    ]
+  }
+}
