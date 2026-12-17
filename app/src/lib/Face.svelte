@@ -42,7 +42,8 @@
 </div>
 
 <style>
-  .face { position: relative; flex-shrink: 0; border-radius: 40%; }
+  /* --tilt comes from the window while you carry it: the face leans into the motion. */
+  .face { position: relative; flex-shrink: 0; border-radius: 40%; rotate: var(--tilt, 0deg); transform-origin: 50% 85%; }
   .face.ring { box-shadow: 0 0 0 3px #15151C, 0 0 0 5px var(--c); }
   svg { display: block; }
   .body { transition: fill 400ms ease; }

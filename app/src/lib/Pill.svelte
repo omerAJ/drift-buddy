@@ -18,7 +18,7 @@
   });
 </script>
 
-<button class="pill" class:alert={s.needs_you && !paused} style="--c:{m.color}" onclick={onpick} title="Open {name}">
+<button class="pill" data-drag class:alert={s.needs_you && !paused} style="--c:{m.color}" onclick={onpick} title="Open {name}">
   <Face mood={s.shown} size={36} {paused} />
   <span class="words">
     <span class="word" style="color:{m.color}">{paused ? "Paused" : m.word}</span>
@@ -31,7 +31,11 @@
   .pill {
     display: flex; align-items: center; gap: 12px; width: 100%; height: 60px; padding: 0 14px 0 10px;
     border-radius: 999px; background: var(--surface); border: 1.5px solid var(--surface); color: var(--text); text-align: left;
+    transition: border-color 300ms, background 160ms, scale 160ms cubic-bezier(0.3, 1.5, 0.5, 1);
   }
+  .pill:hover { background: var(--raised); }
+  .pill:active { scale: 0.98; }
+  @container (max-width: 300px) { .name { display: none; } .pill { gap: 10px; padding-right: 12px; } }
   .pill.alert { border-color: var(--c); }
   .words { display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0; }
   .word { font-size: 14px; font-weight: 600; }

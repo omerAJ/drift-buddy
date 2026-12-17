@@ -13,7 +13,7 @@
   );
 </script>
 
-<button class="card" class:alert={s.needs_you && !paused} style="--c:{m.color}" onclick={onpick}>
+<button class="card" data-drag class:alert={s.needs_you && !paused} style="--c:{m.color}" onclick={onpick}>
   <span class="top">
     <Face mood={s.shown} size={40} {paused} />
     <span class="who">
@@ -29,7 +29,10 @@
   .card {
     display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; text-align: left;
     border-radius: 18px; background: var(--surface); border: 1.5px solid var(--surface); color: var(--text); min-height: 120px;
+    transition: border-color 300ms, background 160ms, scale 160ms cubic-bezier(0.3, 1.5, 0.5, 1);
   }
+  .card:hover { background: var(--raised); }
+  .card:active { scale: 0.985; }
   .card.alert { border-color: var(--c); }
   .top { display: flex; align-items: center; gap: 10px; }
   .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

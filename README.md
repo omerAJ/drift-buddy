@@ -14,9 +14,15 @@ Just chat. Your buddy drafts the goal from your first message. Tap **Looks right
 
 😊 on goal · 👀 exploring · 😬 drifting · 😵 lost · 😴 asleep
 
-Drifting? Type a steer in the buddy. That's it.
+Drifting? Type a steer in the buddy. It reaches Claude right away, even if Claude is idle.
 
-Want a break? Hit ⏸ in the buddy, or type `/drift-buddy:pause` (`/drift-buddy:resume` to wake it).
+Drag the buddy anywhere. Pull an edge to resize: it hugs its content and steps between a dock, a list and the full view. Click a face to open that session.
+
+In any session:
+
+- `/drift-buddy:pause` · `/drift-buddy:resume`: everything off or on
+- `/drift-buddy:detach` · `/drift-buddy:attach`: just this session
+- `/drift-buddy:model sonnet`: pick the model for checks (default `haiku`)
 
 ## Remove
 

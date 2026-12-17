@@ -17,15 +17,16 @@
       {
         "label": "main",
         "title": "Drift Buddy",
-        "width": 380,
-        "height": 780,
-        "minWidth": 56,
-        "minHeight": 56,
+        "width": 410,
+        "height": 560,
+        "minWidth": 92,
+        "minHeight": 92,
         "decorations": false,
         "transparent": true,
         "shadow": false,
         "alwaysOnTop": true,
         "resizable": true,
+        "maximizable": false,
         "visible": false,
         "skipTaskbar": false
       }

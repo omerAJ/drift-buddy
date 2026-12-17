@@ -1,5 +1,11 @@
+<script module lang="ts">
+  /** Steers we already celebrated, so a burst plays once even as the view re-renders. */
+  const celebrated = new Set<string>();
+</script>
+
 <script lang="ts">
   import { ago, api, doingWhy, MOOD, note, type Session } from "./api";
+  import Bubbles from "./Bubbles.svelte";
   import Face from "./Face.svelte";
   import GoalCard from "./GoalCard.svelte";
   import SteerBox from "./SteerBox.svelte";
@@ -8,6 +14,17 @@
   let { s, now, wide = false, paused = false }: { s: Session; now: number; wide?: boolean; paused?: boolean } = $props();
 
   let m = $derived(paused ? MOOD.asleep : MOOD[s.shown]);
+
+  // Your steer landed and Claude is back on goal: a small burst of bubbles from the face.
+  let party = $state(false);
+  $effect(() => {
+    const st = s.steer;
+    if (!st || !st.rechecked_at || st.mood_after !== "on_goal" || celebrated.has(st.id)) return;
+    celebrated.add(st.id);
+    if (Date.now() - st.rechecked_at > 15_000) return;
+    party = true;
+    setTimeout(() => (party = false), 1800);
+  });
   let word = $derived(paused ? "Paused" : m.word);
   let summary = $derived(paused ? "Not watching. Resume when you want me back." : note(s, now));
   let dw = $derived(doingWhy(s));
@@ -27,7 +44,10 @@
 
 {#snippet moodBlock(size: number, center: boolean)}
   <div class="mood" class:center>
-    <Face mood={s.shown} {size} {paused} />
+    <span class="face-wrap">
+      <Face mood={s.shown} {size} {paused} />
+      {#if party}<Bubbles count={10} color={MOOD.on_goal.color} spread={size * 1.4} rise={size * 0.85} />{/if}
+    </span>
     <div class="words">
       <div class="word" style="color:{m.color}">{word}</div>
       <div class="summary">{summary}</div>
@@ -90,7 +110,7 @@
       {@render rules()}
     </div>
     <div class="col steer-col">
-      <SteerBox {s} color={m.color} />
+      <SteerBox {s} color={m.color} roomy />
     </div>
   </div>
 {:else}
@@ -109,10 +129,11 @@
 {/if}
 
 <style>
-  .portrait { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
-  .bottom { margin-top: auto; }
+  .portrait { display: flex; flex-direction: column; gap: 10px; padding-bottom: 2px; }
+  .bottom { margin-top: 2px; }
   .stack { display: flex; flex-direction: column; }
   .mood { display: flex; align-items: center; gap: 14px; }
+  .face-wrap { position: relative; display: inline-flex; }
   .mood.center { flex-direction: column; text-align: center; gap: 10px; }
   .words { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex-grow: 1; }
   .word { font: 700 26px/1 "Bricolage Grotesque", sans-serif; }
@@ -135,10 +156,10 @@
   .rule svg { stroke: inherit; flex-shrink: 0; }
   .rule .st { color: #FFB547; }
   .rule.broken .st { color: #FF7A7A; }
-  .wide { display: grid; grid-template-columns: 200px 1fr 230px; gap: 16px; height: 100%; }
+  .wide { display: grid; grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 2fr) minmax(180px, 1fr); gap: 14px; }
   .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .face-col { background: var(--deep); border-radius: 20px; padding: 18px 14px; align-items: center; }
-  .mid { overflow-y: auto; }
+  .mid { min-width: 0; }
   .steer-col :global(.steer) { border-top: 0; padding-top: 0; height: 100%; }
   .steer-col :global(textarea) { flex-grow: 1; }
 </style>

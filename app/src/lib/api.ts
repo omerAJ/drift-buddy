@@ -21,8 +21,10 @@ export interface Session {
   recap: Recap | null; recap_missed: boolean;
   verdict: Verdict | null; mood: Mood; side_quest_turns: number;
   checked_at: number | null; steer: Steer | null; seen_shown: string;
-  shown: Mood; needs_you: boolean; checking: boolean;
+  shown: Mood; needs_you: boolean; checking: boolean; listening: boolean;
 }
+
+export interface Anchor { right: boolean; bottom: boolean }
 
 export interface View { sessions: Session[]; paused: boolean; now: number }
 
@@ -39,7 +41,11 @@ export const api = {
   forget: (id: string) => invoke("forget", { id }),
   setPaused: (paused: boolean) => invoke("set_paused", { paused }),
   quit: () => invoke("quit"),
-  setMode: (mode: string, count: number) => invoke("set_mode", { mode, count }),
+  fitWindow: (w: number, h: number, a: Anchor) => invoke<{ w: number; h: number; anchor: Anchor }>("fit_window", { w, h, right: a.right, bottom: a.bottom }),
+  anchor: () => invoke<Anchor>("anchor"),
+  pointerHeld: () => invoke<boolean | null>("pointer_held"),
+  settle: () => invoke<Anchor>("settle"),
+  ready: () => invoke("ready"),
   popOut: (id: string) => invoke("pop_out", { id }),
 };
 

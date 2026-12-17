@@ -2,11 +2,13 @@
 // human's: steers, goal edits, "Not drift", pause.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use drift_engine::{check, paths, steer, store, Config, Mood, Session};
+mod geo;
+
+use drift_engine::{check, hooks, paths, steer, store, Config, Mood, Session};
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use std::time::Duration;
-use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 #[derive(Serialize)]
 struct SessionView {
@@ -15,6 +17,8 @@ struct SessionView {
     shown: Mood,
     needs_you: bool,
     checking: bool,
+    /// Claude is idle and a listener will wake it the moment a steer arrives.
+    listening: bool,
 }
 
 #[derive(Serialize)]
@@ -32,10 +36,11 @@ fn list() -> View {
     let cfg = Config::load();
     let mut sessions: Vec<SessionView> = store::list_sessions()
         .into_iter()
-        .filter(|s| now - s.last_event_at < DAY)
+        .filter(|s| now - s.last_event_at < DAY && !s.detached)
         .map(|s| {
             let shown = s.display_mood(now);
-            SessionView { needs_you: shown.needs_you(), checking: s.is_checking(now), shown, s }
+            let listening = !s.busy && !s.ended && hooks::listening(&s.id);
+            SessionView { needs_you: shown.needs_you(), checking: s.is_checking(now), listening, shown, s }
         })
         .collect();
     let rank = |v: &SessionView| match v.shown {
@@ -98,68 +103,45 @@ fn quit(app: AppHandle) {
     app.exit(0);
 }
 
-/// Step between sizes, keeping the bottom-right corner where it is.
-#[tauri::command]
-fn set_mode(window: WebviewWindow, mode: String, count: u32) -> Result<(), String> {
-    let n = count.max(1) as f64;
-    let (w, h) = match mode.as_str() {
-        "minimal" => (64.0, (16.0 + 48.0 * n).clamp(64.0, 440.0)),
-        "compact" => (400.0, (20.0 + 68.0 * n).clamp(88.0, 440.0)),
-        "wide" => (880.0, 420.0),
-        _ => (380.0, 780.0),
-    };
-    resize_anchored(&window, w, h).map_err(|e| e.to_string())
-}
-
-fn resize_anchored(window: &WebviewWindow, w: f64, h: f64) -> tauri::Result<()> {
-    let scale = window.scale_factor()?;
-    let pos = window.outer_position()?;
-    let size = window.outer_size()?;
-    let mut new = LogicalSize::new(w, h).to_physical::<u32>(scale);
-    let x = pos.x + size.width as i32 - new.width as i32;
-    let y = pos.y + size.height as i32 - new.height as i32;
-    let (x, y) = fit(window, x, y, &mut new);
-    window.set_size(new)?;
-    window.set_position(PhysicalPosition::new(x, y))?;
-    Ok(())
-}
-
-/// Keep a window fully inside the work area of the monitor it's on (shrinking it if it's too big).
-fn fit(window: &WebviewWindow, x: i32, y: i32, size: &mut PhysicalSize<u32>) -> (i32, i32) {
-    let m = window
-        .monitor_from_point(x as f64 + size.width as f64 / 2.0, y as f64 + 10.0)
-        .ok()
-        .flatten()
-        .or_else(|| window.current_monitor().ok().flatten())
-        .or_else(|| window.primary_monitor().ok().flatten());
-    let Some(m) = m else { return (x, y) };
-    let area = m.work_area();
-    let (ax, ay, aw, ah) = (area.position.x, area.position.y, area.size.width, area.size.height);
-    size.width = size.width.min(aw).max(40);
-    size.height = size.height.min(ah).max(40);
-    (x.clamp(ax, ax + (aw - size.width) as i32), y.clamp(ay, ay + (ah - size.height) as i32))
-}
-
 /// Pop one session out into its own always-on-top window.
+/// Async on purpose: creating a window from a sync command deadlocks on Windows (Tauri docs).
 #[tauri::command]
-fn pop_out(app: AppHandle, id: String) -> Result<(), String> {
+async fn pop_out(app: AppHandle, id: String) -> Result<(), String> {
     let label = format!("pop-{}", paths::safe_id(&id));
     if let Some(w) = app.get_webview_window(&label) {
         let _ = w.set_focus();
         return Ok(());
     }
     let url = WebviewUrl::App(format!("index.html?session={}", paths::safe_id(&id)).into());
-    WebviewWindowBuilder::new(&app, &label, url)
+    let (w, h) = (410.0, 560.0);
+    let mut builder = WebviewWindowBuilder::new(&app, &label, url)
         .title("Drift Buddy")
-        .inner_size(380.0, 780.0)
-        .min_inner_size(56.0, 56.0)
+        .inner_size(w, h)
+        .min_inner_size(92.0, 92.0)
+        .maximizable(false)
+        .visible(false)
         .decorations(false)
         .transparent(true)
         .shadow(false)
-        .always_on_top(true)
-        .build()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
+        .always_on_top(true);
+    // Open beside the main buddy (on whichever side has room), not wherever the OS likes.
+    if let Some(main) = app.get_webview_window("main") {
+        if let (Ok(p), Ok(s), Ok(scale)) = (main.outer_position(), main.outer_size(), main.scale_factor()) {
+            let (mx, my) = (p.x as f64 / scale, p.y as f64 / scale);
+            let left = mx - w - 8.0;
+            let x = if left >= 0.0 { left } else { mx + s.width as f64 / scale + 8.0 };
+            builder = builder.position(x, my.max(0.0));
+        }
+    }
+    let pop = builder.build().map_err(|e| e.to_string())?;
+    // The page shows itself once sized; this is the safety net.
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(2500));
+        if !pop.is_visible().unwrap_or(true) {
+            let _ = pop.show();
+        }
+    });
+    Ok(())
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
@@ -194,7 +176,7 @@ fn place(window: &WebviewWindow) {
         });
         if visible && g.w >= 60 && g.h >= 60 {
             let mut size = PhysicalSize::new(g.w, g.h);
-            let (x, y) = fit(window, g.x, g.y, &mut size);
+            let (x, y) = geo::on_screen(window, g.x, g.y, &mut size);
             let _ = window.set_size(size);
             let _ = window.set_position(PhysicalPosition::new(x, y));
             return;
@@ -207,7 +189,7 @@ fn place(window: &WebviewWindow) {
             let margin = (24.0 * scale) as i32;
             let x = area.position.x + area.size.width as i32 - size.width as i32 - margin;
             let y = area.position.y + area.size.height as i32 - size.height as i32 - margin;
-            let (x, y) = fit(window, x, y, &mut size);
+            let (x, y) = geo::on_screen(window, x, y, &mut size);
             let _ = window.set_size(size);
             let _ = window.set_position(PhysicalPosition::new(x, y));
         }
@@ -221,13 +203,20 @@ fn main() {
 
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
-            list, send_steer, cancel_steer, confirm_goal, edit_goal, not_drift, accept_pivot, dismiss_pivot, forget, set_paused, quit, set_mode, pop_out
+            list, send_steer, cancel_steer, confirm_goal, edit_goal, not_drift, accept_pivot, dismiss_pivot, forget, set_paused, quit, pop_out,
+            geo::fit_window, geo::anchor, geo::pointer_held, geo::settle, geo::ready
         ])
         .setup(move |app| {
             app.manage(Mutex::new(Some(lock)));
             if let Some(w) = app.get_webview_window("main") {
                 place(&w);
-                let _ = w.show();
+                // The page shows the window once it has sized itself; this is the safety net.
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(2500));
+                    if !w.is_visible().unwrap_or(true) {
+                        let _ = w.show();
+                    }
+                });
             }
             // `drift setup` / `drift uninstall` ask us to step aside via a file.
             let handle = app.handle().clone();

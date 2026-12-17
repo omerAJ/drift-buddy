@@ -1,12 +1,14 @@
 <script lang="ts">
   import { api, clock, MOOD, type Session } from "./api";
+  import Bubbles from "./Bubbles.svelte";
 
-  let { s, color }: { s: Session; color: string } = $props();
+  let { s, color, roomy = false }: { s: Session; color: string; roomy?: boolean } = $props();
 
   let note = $state("");
   let open = $state(false);
   let sending = $state(false);
-  let wantsOpen = $derived(open || s.needs_you || (s.steer !== null && s.steer.rechecked_at === null));
+  let whoosh = $state(0);
+  let wantsOpen = $derived(roomy || open || s.needs_you || (s.steer !== null && s.steer.rechecked_at === null));
 
   async function send() {
     if (!note.trim()) return;
@@ -14,6 +16,7 @@
     try {
       await api.sendSteer(s.id, note);
       note = "";
+      whoosh++;
     } finally {
       sending = false;
     }
@@ -26,7 +29,11 @@
   let st = $derived(s.steer);
   let pending = $derived(!!st && st.delivered_at === null);
   let waitText = $derived(
-    s.busy ? "Reaches Claude after its next step." : "Claude's idle, so it goes in with your next message.",
+    s.busy
+      ? "Reaches Claude after its next step."
+      : s.listening
+        ? "Claude's idle, so this wakes it up right away."
+        : "Claude's idle, so it goes in with your next message.",
   );
 </script>
 
@@ -52,13 +59,21 @@
         {#if pending}{waitText} <button class="link" onclick={() => api.cancelSteer(s.id)}>Take it back</button>
         {:else}Sent with the goal and what drifted. {waitText}{/if}
       </span>
-      <button class="send" style="background:{color}" onclick={send} disabled={sending || !note.trim()}>Send steer</button>
+      <span class="send-wrap">
+        <button class="send" style="background:{color}" onclick={send} disabled={sending || !note.trim()}>Send steer</button>
+        {#key whoosh}{#if whoosh}<Bubbles count={4} {color} spread={50} rise={46} />{/if}{/key}
+      </span>
     </div>
   {/if}
 </div>
 
 <style>
-  .steer { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--raised); }
+  .steer { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--raised); container-type: inline-size; }
+  /* A narrow column (the wide layout): button on top at full width, the hint under it. */
+  @container (max-width: 300px) {
+    .steer .row { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .steer .send { width: 100%; }
+  }
   label { font-size: 13px; font-weight: 600; }
   textarea {
     box-sizing: border-box; width: 100%; resize: none; border-radius: 12px; border: 1px solid var(--line);
@@ -66,6 +81,9 @@
   }
   textarea::placeholder { color: var(--text-3); }
   .row { display: flex; align-items: center; gap: 10px; }
+  .send-wrap { position: relative; flex-shrink: 0; }
+  .send:not(:disabled):active { scale: 0.96; }
+  .send { transition: scale 120ms, opacity 200ms; }
   .hint { flex-grow: 1; font-size: 12px; line-height: 1.35; color: var(--text-3); }
   .send { height: 40px; padding: 0 16px; border-radius: 12px; color: var(--bg); font-size: 13px; font-weight: 600; white-space: nowrap; }
   .send:disabled { opacity: 0.55; cursor: default; }
