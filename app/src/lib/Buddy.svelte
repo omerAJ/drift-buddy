@@ -109,7 +109,7 @@
 {/if}
 
 <style>
-  .portrait { display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+  .portrait { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
   .bottom { margin-top: auto; }
   .stack { display: flex; flex-direction: column; }
   .mood { display: flex; align-items: center; gap: 14px; }
@@ -129,7 +129,7 @@
   .sub { font-size: 12px; line-height: 1.4; color: var(--text-2); }
   .dim { color: var(--text-3); }
   .rules { display: flex; flex-wrap: wrap; gap: 6px; }
-  .rule { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--surface); font-size: 12px; stroke: #7CE0B5; }
+  .rule { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--surface); font-size: 12px; stroke: #7CE0B5; }
   .rule.fuzzy { border-color: var(--line); stroke: #FFB547; }
   .rule.broken { border-color: #FF7A7A; stroke: #FF7A7A; }
   .rule svg { stroke: inherit; flex-shrink: 0; }

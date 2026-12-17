@@ -181,6 +181,7 @@
       {/each}
     </div>
   {:else}
+    <div class="strip" data-tauri-drag-region>{@render tools(true)}</div>
     <header class="nav" data-tauri-drag-region>
       {#if sessions.length > 1 && !pinned}
         <button class="arrow" onclick={() => go(-1)} aria-label="Previous session">
@@ -204,7 +205,6 @@
           <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       {/if}
-      {@render tools(true)}
     </header>
     <div class="body">
       {#if current}
@@ -226,7 +226,7 @@
   .win {
     position: fixed; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px;
     background: var(--bg); border: 2px solid var(--edge); border-radius: 26px; overflow: hidden;
-    padding: 14px 18px 18px; transition: border-color 400ms ease;
+    padding: 12px 18px 16px; transition: border-color 400ms ease;
   }
   .win.minimal { padding: 8px 0; border-radius: 32px; align-items: center; }
   .win.compact { padding: 10px 12px 12px; gap: 8px; }
@@ -240,7 +240,9 @@
   .icon:hover { background: var(--surface); color: var(--text); }
   .icon.on { color: #FFB547; opacity: 1; }
   .icon svg, .arrow svg, .dock-more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .nav { gap: 8px; }
+  .nav { gap: 8px; margin-top: -6px; }
+  .strip { display: flex; height: 22px; margin: -6px -8px -4px 0; }
+  .strip .icon { width: 24px; height: 22px; }
   .arrow { width: 32px; height: 32px; border-radius: 10px; background: var(--surface); color: var(--text-2); display: grid; place-items: center; flex-shrink: 0; }
   .where { flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
   .sname { font: 12px "JetBrains Mono", monospace; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -250,7 +252,7 @@
   .body { flex-grow: 1; overflow-y: auto; overflow-x: hidden; margin: 0 -6px; padding: 0 6px; }
   .pills { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; overflow-y: auto; align-content: start; }
-  .dock { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; width: 100%; overflow-y: auto; padding-top: 2px; }
+  .dock { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; width: 100%; overflow-y: auto; padding-top: 8px; box-sizing: border-box; }
   .dock-face { background: none; padding: 0; border-radius: 40%; }
   .dock-more { width: 28px; height: 28px; border-radius: 14px; background: var(--surface); color: var(--text-3); display: grid; place-items: center; margin-top: auto; flex-shrink: 0; }
   .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 18%; }

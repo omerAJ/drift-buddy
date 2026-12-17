@@ -24,10 +24,10 @@ Want a break? Hit ⏸ in the buddy, or type `/drift-buddy:pause` (`/drift-buddy:
 
 ## Install (for Claude Code)
 
-1. Pick the file for this computer, download it into a new temp folder, and unpack it there with `tar -xf <file>`:
+1. Pick the file for this computer, download it into a new temp folder, and unpack it there with `tar -xzf <file>`:
    - macOS Apple Silicon: `drift-buddy-macos-arm64.tar.gz`
    - macOS Intel: `drift-buddy-macos-x64.tar.gz`
-   - Windows x64: `drift-buddy-windows-x64.zip`
+   - Windows x64: `drift-buddy-windows-x64.tar.gz`
    - Linux x64: `drift-buddy-linux-x64.tar.gz`
 
    URL: `https://github.com/omerAJ/drift-buddy/releases/latest/download/<file>`.

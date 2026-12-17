@@ -106,7 +106,7 @@ fn set_mode(window: WebviewWindow, mode: String, count: u32) -> Result<(), Strin
         "minimal" => (64.0, (16.0 + 48.0 * n).clamp(64.0, 440.0)),
         "compact" => (400.0, (20.0 + 68.0 * n).clamp(88.0, 440.0)),
         "wide" => (880.0, 420.0),
-        _ => (380.0, 720.0),
+        _ => (380.0, 780.0),
     };
     resize_anchored(&window, w, h).map_err(|e| e.to_string())
 }
@@ -139,7 +139,7 @@ fn pop_out(app: AppHandle, id: String) -> Result<(), String> {
     let url = WebviewUrl::App(format!("index.html?session={}", paths::safe_id(&id)).into());
     WebviewWindowBuilder::new(&app, &label, url)
         .title("Drift Buddy")
-        .inner_size(380.0, 720.0)
+        .inner_size(380.0, 780.0)
         .min_inner_size(56.0, 56.0)
         .decorations(false)
         .transparent(true)
