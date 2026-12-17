@@ -10,11 +10,11 @@ use crate::model::{Recap, Session};
 use crate::store::{self, now_ms};
 use crate::text::{base_name, clip, one_line, parse_recap, parse_recap_in_transcript};
 use crate::{paths, proc};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::io::{Read, Seek, SeekFrom};
 
-#[derive(Debug, Default, Deserialize)]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HookInput {
     pub session_id: String,
@@ -216,6 +216,29 @@ pub fn handle_sync(inp: &HookInput, cfg: &Config) -> Option<String> {
             store::log_error("hook", &e);
             None
         }
+    }
+}
+
+/// Cheap test, run inline by the async hook: is there slow work worth starting a worker for?
+pub fn bg_has_work(inp: &HookInput, cfg: &Config) -> bool {
+    if inp.session_id.is_empty() || (cfg.paused && inp.hook_event_name != "SessionStart") {
+        return false;
+    }
+    match inp.hook_event_name.as_str() {
+        "SessionStart" | "Stop" => true,
+        "UserPromptSubmit" => {
+            store::read_session(&inp.session_id).map(|s| s.goal.is_none()).unwrap_or(true)
+                || check::might_add_rule_or_pivot(&inp.prompt)
+        }
+        "PostToolUse" => match store::read_session(&inp.session_id) {
+            Some(s) => {
+                s.goal.is_some()
+                    && !s.is_checking(now_ms())
+                    && s.total_tool_calls.saturating_sub(s.last_check_tools) >= cfg.check_every_tools.max(10)
+            }
+            None => false,
+        },
+        _ => false,
     }
 }
 

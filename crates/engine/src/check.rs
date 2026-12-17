@@ -25,8 +25,9 @@ pub fn draft_goal(id: &str, cfg: &Config) -> Result<(), String> {
     }
     let prompt = format!(
         "A developer just started a coding session with an AI agent. From their message(s) below, draft:\n\
-         - goal: the outcome they want, one line, max 14 words, reusing their own words where you can\n\
-         - done_when: how they'll know it's done, max 16 words, their words if they said it, else a short sensible guess\n\
+         - goal: the overall outcome they're working toward, one line, max 14 words, reusing their own words where you can. \
+         Not the first small step: if they say \"build X, but first just give me a plan\", the goal is building X.\n\
+         - done_when: how they'll know the goal is done, max 16 words, their words if they said it, else a short sensible guess\n\
          - rules: guardrails they stated that should hold the whole session (like \"use Bun, not npm\" or \"don't touch the API\"), copied word for word. [] if none.\n\
          If the messages don't ask for any task yet (a greeting, a quick question), return an empty goal.\n\
          {DATA_NOTE}\n\nMessages:\n{}",

@@ -29,6 +29,12 @@ fn main() {
             run_hook(args.iter().any(|a| a == "--bg"));
             0
         }
+        "work" => {
+            if let Some(f) = args.get(1) {
+                run_worker(f);
+            }
+            0
+        }
         "statusline" => {
             run_statusline();
             0
@@ -114,13 +120,38 @@ fn run_hook(bg: bool) {
         let Ok(inp) = serde_json::from_str::<hooks::HookInput>(&raw) else { return };
         let cfg = Config::load();
         if bg {
-            hooks::handle_bg(&inp, &cfg);
+            // Hand slow work to a detached worker, so it finishes even if Claude Code exits first.
+            if hooks::bg_has_work(&inp, &cfg) && spawn_worker(&inp).is_err() {
+                hooks::handle_bg(&inp, &cfg);
+            }
         } else if let Some(out) = hooks::handle_sync(&inp, &cfg) {
             println!("{out}");
         }
     });
     if r.is_err() {
         store::log_error("hook", &"panicked");
+    }
+}
+
+fn spawn_worker(inp: &hooks::HookInput) -> std::io::Result<()> {
+    let dir = drift_engine::paths::home().join("work");
+    std::fs::create_dir_all(&dir)?;
+    let file = dir.join(format!("job-{}-{}.json", std::process::id(), store::now_ms()));
+    let mut job = inp.clone();
+    job.tool_input = serde_json::Value::Null; // not needed, and can be big
+    store::write_json(&file, &job)?;
+    let mut cmd = std::process::Command::new(std::env::current_exe()?);
+    cmd.arg("work").arg(&file);
+    drift_engine::proc::spawn_detached(&mut cmd)
+}
+
+/// The detached half of an async hook.
+fn run_worker(file: &str) {
+    let path = std::path::Path::new(file);
+    let job: Option<hooks::HookInput> = store::read_json(path);
+    let _ = std::fs::remove_file(path);
+    if let Some(inp) = job {
+        let _ = std::panic::catch_unwind(|| hooks::handle_bg(&inp, &Config::load()));
     }
 }
 
