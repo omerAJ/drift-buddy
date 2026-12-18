@@ -387,11 +387,18 @@
     }
   }
 
+  // A popped-out buddy goes away with its chat (terminal closed, /clear, another chat resumed).
+  let missing = 0;
+
   async function refresh() {
     try {
       const v = await api.list();
       view = v;
       failed = false;
+      if (pinned) {
+        missing = v.sessions.some((s) => s.id === pinned) ? 0 : missing + 1;
+        if (missing >= 3) win.close();
+      }
       if (!currentId || !v.sessions.some((s) => s.id === currentId)) currentId = v.sessions[0]?.id ?? null;
       maybeGrow(v.sessions);
     } catch {
@@ -543,7 +550,7 @@
       <header bind:this={headEl} bind:clientHeight={headH}>
         {#if layout === "list"}
           <div class="bar">
-            <span class="title">{paused ? "Buddy paused" : counts.need ? `${counts.need} need${counts.need === 1 ? "s" : ""} you` : sessions.length ? "All calm" : "No sessions yet"}</span>
+            <span class="title">{paused ? "Buddy paused" : counts.need ? `${counts.need} need${counts.need === 1 ? "s" : ""} you` : sessions.length ? "All calm" : "No chats open"}</span>
             {@render tools(false)}
           </div>
         {:else if layout === "grid"}
@@ -603,7 +610,7 @@
                     <Face mood={s.shown} size={40} {paused} ring={s.needs_you && !paused} />
                   </button>
                 {:else}
-                  <button class="dock-face" data-drag onclick={() => morph(lastBig)} title="No sessions yet. Click to open">
+                  <button class="dock-face" data-drag onclick={() => morph(lastBig)} title="No chats open. Click to open">
                     <Face mood="asleep" size={40} />
                   </button>
                 {/each}
@@ -625,7 +632,7 @@
                 {#each sessions as s (s.id)}
                   <GridCard {s} name={label(s, sessions)} now={view.now} {paused} onpick={() => pick(s.id)} />
                 {:else}
-                  <div class="empty-line">No sessions yet. Start Claude Code and say hi.</div>
+                  <div class="empty-line">No chats open. Start Claude Code and say hi.</div>
                 {/each}
               </div>
             {:else if current}
@@ -637,7 +644,7 @@
             {:else}
               <div class="empty">
                 <Face mood="asleep" size={84} />
-                <div class="word">{failed ? "Can't read my notes" : "No sessions yet"}</div>
+                <div class="word">{failed ? "Can't read my notes" : "No chats open"}</div>
                 <div class="summary">{failed ? "Something's off with the buddy data. Run `drift setup` again." : "Start Claude Code and say hi. I'll draft the goal from your first message."}</div>
               </div>
             {/if}

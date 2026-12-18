@@ -33,8 +33,9 @@ export const api = {
   sendSteer: (id: string, note: string) => invoke("send_steer", { id, note }),
   cancelSteer: (id: string) => invoke("cancel_steer", { id }),
   confirmGoal: (id: string) => invoke("confirm_goal", { id }),
-  editGoal: (id: string, text: string, doneWhen: string, rules: string[], tell: boolean) =>
-    invoke("edit_goal", { id, text, doneWhen, rules, tell }),
+  editGoal: (id: string, text: string, doneWhen: string, tell: boolean) =>
+    invoke("edit_goal", { id, text, doneWhen, tell }),
+  editRules: (id: string, rules: string[], tell: boolean) => invoke("edit_rules", { id, rules, tell }),
   notDrift: (id: string) => invoke("not_drift", { id }),
   acceptPivot: (id: string) => invoke("accept_pivot", { id }),
   dismissPivot: (id: string) => invoke("dismiss_pivot", { id }),

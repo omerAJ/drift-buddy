@@ -212,9 +212,15 @@ pub fn wait_for_steer(inp: &HookInput) -> Option<String> {
     let _listening = store::lock(&dir.join(".listen.lock"), Duration::from_secs(5)).ok()?;
     let base = store::read_session(id)?;
     let deadline = Instant::now() + Duration::from_secs(12 * 3600);
+    let mut ticks = 0u32;
     while Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(500));
         let s = store::read_session(id)?;
+        // Its terminal was closed: nobody left to wake.
+        ticks += 1;
+        if ticks % 10 == 0 && s.claude.and_then(|c| proc::alive(&c)) == Some(false) {
+            return None;
+        }
         if s.ended || s.detached || s.turns != base.turns || s.total_tool_calls != base.total_tool_calls {
             return None; // Claude moved on: the inline hooks take it from here
         }
@@ -244,8 +250,20 @@ pub fn handle_sync(inp: &HookInput, cfg: &Config) -> Option<String> {
             return Some(out);
         }
     }
+    // Which Claude Code process this chat lives in: found at start, and again if that one is gone
+    // (the chat was resumed in another terminal). It's how the window knows a chat was closed.
+    let claude = match store::read_session(id).and_then(|s| s.claude) {
+        Some(c) if ev != "SessionStart" && proc::alive(&c) != Some(false) => None,
+        _ => proc::claude_process(),
+    };
     let r = store::update_session(id, |s| -> Option<String> {
         touch(s, inp, now);
+        if let Some(c) = claude {
+            s.claude = Some(c);
+        }
+        if ev == "SessionStart" {
+            s.attached_at = now;
+        }
         if s.detached {
             if ev == "SessionEnd" {
                 s.ended = true;
@@ -546,6 +564,55 @@ mod tests {
             t.join().unwrap();
             assert!(woke.contains("Back to sync"));
             assert_eq!(store::read_session("s1").unwrap().steer.unwrap().delivered_via.as_deref(), Some("right away"));
+        });
+    }
+
+    fn start(id: &str, source: &str) {
+        let mut i = input("SessionStart");
+        i.session_id = id.into();
+        i.source = source.into();
+        handle_sync(&i, &Config::default());
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+
+    fn open_ids() -> Vec<String> {
+        let mut v: Vec<String> = store::open_sessions().into_iter().map(|s| s.id).collect();
+        v.sort();
+        v
+    }
+
+    #[test]
+    fn only_open_chats_show() {
+        with_home(|| {
+            start("a", "startup");
+            let here = store::read_session("a").unwrap().claude.expect("finds the process running the hooks");
+            assert_eq!(proc::alive(&here), Some(true));
+            assert_eq!(open_ids(), ["a"]);
+
+            // /clear: the old chat ends and a new one takes over the terminal.
+            let mut end = input("SessionEnd");
+            end.session_id = "a".into();
+            handle_sync(&end, &Config::default());
+            start("b", "clear");
+            assert_eq!(open_ids(), ["b"]);
+
+            // /resume back to the first chat, even with no SessionEnd for the second: one per terminal.
+            start("a", "resume");
+            assert_eq!(open_ids(), ["a"]);
+
+            // The latest chat ends with nothing after it: the older one doesn't come back.
+            handle_sync(&end, &Config::default());
+            assert!(open_ids().is_empty());
+            start("a", "resume");
+
+            // A chat whose terminal was closed, and one from before we tracked processes.
+            store::update_session("gone", |s| {
+                s.claude = Some(proc::ProcRef { pid: here.pid, started: here.started.wrapping_add(1) });
+            })
+            .unwrap();
+            store::update_session("old-recent", |_| {}).unwrap();
+            store::update_session("old-stale", |s| s.last_event_at -= store::NO_PROCESS_OPEN_MS + 1).unwrap();
+            assert_eq!(open_ids(), ["a", "old-recent"]);
         });
     }
 

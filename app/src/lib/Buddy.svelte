@@ -8,6 +8,7 @@
   import Bubbles from "./Bubbles.svelte";
   import Face from "./Face.svelte";
   import GoalCard from "./GoalCard.svelte";
+  import RulesCard from "./RulesCard.svelte";
   import SteerBox from "./SteerBox.svelte";
   import Tether from "./Tether.svelte";
 
@@ -76,22 +77,6 @@
   </div>
 {/snippet}
 
-{#snippet rules()}
-  {#if s.rules.length}
-    <div class="rules">
-      {#each s.rules as r}
-        <span class="rule" class:fuzzy={r.status === "fuzzy"} class:broken={r.status === "broken"}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            {#if r.status === "ok"}<path d="M5 12l5 5 9-10" />{:else if r.status === "fuzzy"}<path d="M4 13 Q8 8 12 12 Q16 16 20 11" />{:else}<path d="M6 6l12 12M18 6L6 18" />{/if}
-          </svg>
-          <span>{r.text}</span>
-          {#if r.status !== "ok"}<span class="st">{r.status}</span>{/if}
-        </span>
-      {/each}
-    </div>
-  {/if}
-{/snippet}
-
 {#if wide}
   <div class="wide">
     <div class="col face-col">
@@ -107,7 +92,7 @@
         <Tether mood={paused ? "asleep" : s.shown} {why} />
         {@render claudeCard()}
       {/if}
-      {@render rules()}
+      <RulesCard {s} />
     </div>
     <div class="col steer-col">
       <SteerBox {s} color={m.color} roomy />
@@ -123,7 +108,7 @@
         {@render claudeCard()}
       {/if}
     </div>
-    {@render rules()}
+    <RulesCard {s} />
     <div class="bottom"><SteerBox {s} color={m.color} /></div>
   </div>
 {/if}
@@ -149,13 +134,6 @@
   .take { font-size: 15px; line-height: 1.4; }
   .sub { font-size: 12px; line-height: 1.4; color: var(--text-2); }
   .dim { color: var(--text-3); }
-  .rules { display: flex; flex-wrap: wrap; gap: 6px; }
-  .rule { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--surface); font-size: 12px; stroke: #7CE0B5; }
-  .rule.fuzzy { border-color: var(--line); stroke: #FFB547; }
-  .rule.broken { border-color: #FF7A7A; stroke: #FF7A7A; }
-  .rule svg { stroke: inherit; flex-shrink: 0; }
-  .rule .st { color: #FFB547; }
-  .rule.broken .st { color: #FF7A7A; }
   .wide { display: grid; grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 2fr) minmax(180px, 1fr); gap: 14px; }
   .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .face-col { background: var(--deep); border-radius: 20px; padding: 18px 14px; align-items: center; }

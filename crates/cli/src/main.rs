@@ -182,9 +182,9 @@ fn run_statusline() {
 }
 
 fn status() {
-    let sessions = store::list_sessions();
+    let sessions = store::open_sessions();
     if sessions.is_empty() {
-        println!("🫧 No sessions yet. Start Claude Code and say hi.");
+        println!("🫧 No chats open. Start Claude Code and say hi.");
         return;
     }
     for s in sessions.iter().take(20) {
@@ -239,7 +239,9 @@ fn run_wait() -> i32 {
 }
 
 fn find_session(who: &str) -> Option<drift_engine::Session> {
-    let sessions = store::list_sessions();
+    // Open chats first, so a folder name means the chat you have open there.
+    let mut sessions = store::open_sessions();
+    sessions.extend(store::list_sessions());
     sessions
         .iter()
         .find(|s| s.id == who || s.id.starts_with(who))

@@ -187,6 +187,10 @@ pub struct Session {
     pub started_at: i64,
     pub last_event_at: i64,
     pub ended: bool,
+    /// The Claude Code process this chat runs in. When it exits, the chat is closed.
+    pub claude: Option<crate::proc::ProcRef>,
+    /// When this chat last became the one on screen in its terminal (start, /clear, resume).
+    pub attached_at: i64,
     /// The human turned the buddy off for this session (/drift-buddy:detach).
     pub detached: bool,
     /// Claude is mid-turn (between a prompt and Stop).

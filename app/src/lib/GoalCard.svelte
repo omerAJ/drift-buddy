@@ -6,18 +6,15 @@
   let editing = $state(false);
   let goal = $state("");
   let done = $state("");
-  let rules = $state("");
 
   function startEdit() {
     goal = s.goal?.text ?? "";
     done = s.goal?.done_when ?? "";
-    rules = s.rules.map((r) => r.text).join("\n");
     editing = true;
   }
 
   async function save(tell: boolean) {
-    const list = rules.split("\n").map((r) => r.trim()).filter(Boolean);
-    await api.editGoal(s.id, goal, done, list, tell);
+    await api.editGoal(s.id, goal, done, tell);
     editing = false;
   }
 
@@ -44,8 +41,6 @@
     <textarea id="g-goal" rows="2" bind:value={goal}></textarea>
     <label for="g-done">Done when</label>
     <input id="g-done" bind:value={done} />
-    <label for="g-rules">Rules, one per line</label>
-    <textarea id="g-rules" rows="3" bind:value={rules}></textarea>
     <div class="hint">Side quests are fine. Claude only has to say how each one ties back.</div>
     <div class="row">
       <button class="primary grow" onclick={() => save(true)} disabled={!goal.trim()}>Save &amp; tell Claude</button>
@@ -57,7 +52,7 @@
   <div class="card">
     <div class="head">
       <span class="label grow">{source}</span>
-      <button class="chip" onclick={startEdit} aria-label="Edit goal and rules">
+      <button class="chip" onclick={startEdit} aria-label="Edit goal">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F3F1EA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
         {s.goal ? "Edit" : "Write it"}
       </button>

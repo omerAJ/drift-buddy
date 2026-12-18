@@ -126,6 +126,40 @@ pub fn list_sessions() -> Vec<Session> {
     out
 }
 
+/// A chat whose Claude Code process we never saw counts as open this long after its last event.
+pub const NO_PROCESS_OPEN_MS: i64 = 60 * 60 * 1000;
+
+/// Chats that are open right now, newest activity first: not ended, their Claude Code process still
+/// running, and the latest chat in that process (after /clear or /resume, the old one is gone).
+/// A chat comes back when it's resumed: its next SessionStart reopens it.
+pub fn open_sessions() -> Vec<Session> {
+    let now = now_ms();
+    let mut seen = std::collections::HashMap::new();
+    let running: Vec<Session> = list_sessions()
+        .into_iter()
+        .filter(|s| {
+            let alive = s.claude.and_then(|c| *seen.entry(c).or_insert_with(|| crate::proc::alive(&c)));
+            alive.unwrap_or(!s.ended && now - s.last_event_at < NO_PROCESS_OPEN_MS)
+        })
+        .collect();
+    // Ended chats count here too, so an older chat in the same terminal never pops back up.
+    let mut newest = std::collections::HashMap::new();
+    for s in &running {
+        if let Some(c) = s.claude {
+            let key = (s.attached_at, s.last_event_at);
+            let e = newest.entry(c).or_insert(key);
+            if key > *e {
+                *e = key;
+            }
+        }
+    }
+    running
+        .into_iter()
+        .filter(|s| !s.ended)
+        .filter(|s| s.claude.map(|c| newest.get(&c) == Some(&(s.attached_at, s.last_event_at))).unwrap_or(true))
+        .collect()
+}
+
 pub fn forget_session(id: &str) -> io::Result<()> {
     let dir = paths::session_dir(id);
     if dir.exists() {

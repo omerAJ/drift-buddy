@@ -8,9 +8,18 @@ Paste this into Claude Code:
 
 > install this https://github.com/omerAJ/drift-buddy
 
+Or run one line in a terminal:
+
+- macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/omerAJ/drift-buddy/main/install.sh | sh`
+- Windows (PowerShell): `irm https://raw.githubusercontent.com/omerAJ/drift-buddy/main/install.ps1 | iex`
+
+Nothing to build: it downloads a ready-made 4 MB release and sets everything up. Then start a new Claude Code session.
+
 ## Use
 
-Just chat. Your buddy drafts the goal from your first message. Tap **Looks right** or edit it.
+Just chat. Your buddy drafts the goal from your first message. Tap **Looks right** or edit it. Add rules Claude must keep (say, "Use Bun, not npm") with **+ Add a rule**, and tap any rule to change it.
+
+One buddy per open chat. It leaves when you close the terminal, `/clear`, or switch chats, and comes back with its goal when you resume that chat.
 
 😊 on goal · 👀 exploring · 😬 drifting · 😵 lost · 😴 asleep
 
@@ -30,17 +39,15 @@ In any session:
 
 ## Install (for Claude Code)
 
-1. Pick the file for this computer, download it into a new temp folder, and unpack it there with `tar -xzf <file>`:
-   - macOS Apple Silicon: `drift-buddy-macos-arm64.tar.gz`
-   - macOS Intel: `drift-buddy-macos-x64.tar.gz`
-   - Windows x64: `drift-buddy-windows-x64.tar.gz`
-   - Linux x64: `drift-buddy-linux-x64.tar.gz`
+1. Run the line for this computer and show the user its output:
+   - macOS, Linux, or Git Bash on Windows: `curl -fsSL https://raw.githubusercontent.com/omerAJ/drift-buddy/main/install.sh | sh`
+   - Windows PowerShell: `irm https://raw.githubusercontent.com/omerAJ/drift-buddy/main/install.ps1 | iex`
 
-   URL: `https://github.com/omerAJ/drift-buddy/releases/latest/download/<file>`.
-   No match? Clone the repo, run `cargo build --release -p drift`, and use `target/release/drift` (status line and hooks, no window).
-2. In that folder run `./drift setup` (Windows: `.\drift.exe setup`). It installs the plugin, adds the status line (backing up `settings.json` first), self-tests, and opens the buddy. Show the user its output.
-3. Tell the user: "Done. Start a new Claude Code session and say hi to your buddy."
+   It downloads the prebuilt release, then runs `drift setup`, which installs the plugin, adds the status line (backing up `settings.json` first), self-tests, and opens the buddy.
+2. Tell the user: "Done. Start a new Claude Code session and say hi to your buddy."
 
-Updating is the same three steps.
+If that line can't run: download `https://github.com/omerAJ/drift-buddy/releases/latest/download/drift-buddy-<name>.tar.gz` (`<name>` is `macos-arm64`, `macos-x64`, `windows-x64` or `linux-x64`) into a new temp folder, unpack it there with `tar -xzf`, and run `./drift setup` (Windows: `.\drift.exe setup`). No release for this computer? Clone the repo, run `cargo build --release -p drift`, and use `target/release/drift` (status line and hooks, no window).
+
+Updating is the same.
 
 To uninstall, run `drift uninstall` from `~/.claude/plugins/data/drift-buddy-drift-buddy/bin/`. It removes the plugin, the status line and all buddy data.

@@ -616,7 +616,7 @@ dependencies = [
 
 [[package]]
 name = "drift"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "drift-engine",
  "serde_json",
@@ -624,7 +624,7 @@ dependencies = [
 
 [[package]]
 name = "drift-buddy-app"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "drift-engine",
  "serde",
@@ -635,7 +635,7 @@ dependencies = [
 
 [[package]]
 name = "drift-engine"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",

@@ -28,15 +28,14 @@ struct View {
     now: i64,
 }
 
-const DAY: i64 = 24 * 3600 * 1000;
-
 #[tauri::command]
 fn list() -> View {
     let now = store::now_ms();
     let cfg = Config::load();
-    let mut sessions: Vec<SessionView> = store::list_sessions()
+    // Only open chats: closing the terminal, /clear or switching chats takes that buddy away.
+    let mut sessions: Vec<SessionView> = store::open_sessions()
         .into_iter()
-        .filter(|s| now - s.last_event_at < DAY && !s.detached)
+        .filter(|s| !s.detached)
         .map(|s| {
             let shown = s.display_mood(now);
             let listening = !s.busy && !s.ended && hooks::listening(&s.id);
@@ -70,9 +69,12 @@ fn confirm_goal(id: String) -> Result<(), String> {
     steer::confirm_goal(&id).map_err(e2s)
 }
 #[tauri::command]
-fn edit_goal(id: String, text: String, done_when: String, rules: Vec<String>, tell: bool) -> Result<(), String> {
-    steer::edit_rules(&id, &rules).map_err(e2s)?;
+fn edit_goal(id: String, text: String, done_when: String, tell: bool) -> Result<(), String> {
     steer::edit_goal(&id, &text, &done_when, tell).map_err(e2s)
+}
+#[tauri::command]
+fn edit_rules(id: String, rules: Vec<String>, tell: bool) -> Result<(), String> {
+    steer::edit_rules(&id, &rules, tell).map_err(e2s)
 }
 #[tauri::command]
 fn not_drift(id: String) -> Result<(), String> {
@@ -203,7 +205,7 @@ fn main() {
 
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
-            list, send_steer, cancel_steer, confirm_goal, edit_goal, not_drift, accept_pivot, dismiss_pivot, forget, set_paused, quit, pop_out,
+            list, send_steer, cancel_steer, confirm_goal, edit_goal, edit_rules, not_drift, accept_pivot, dismiss_pivot, forget, set_paused, quit, pop_out,
             geo::fit_window, geo::anchor, geo::pointer_held, geo::settle, geo::ready
         ])
         .setup(move |app| {
