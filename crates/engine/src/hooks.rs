@@ -162,13 +162,22 @@ fn slash_command(inp: &HookInput, now: i64) -> Option<String> {
             .ok()?;
             "🫧 Buddy's back on this session."
         }
+        "open" => {
+            let _ = Config::update(|c| c.window_quit_at = None);
+            model_msg = match open_window() {
+                Ok(true) => "🫧 Here I am.".to_string(),
+                Ok(false) => "🫧 I'm already open. Look for me on your screen.".to_string(),
+                Err(e) => format!("🫧 Couldn't open the window ({e}). Run `drift setup` to reinstall it."),
+            };
+            model_msg.as_str()
+        }
         "pause" => {
             Config::set_paused(true).ok()?;
-            "🫧 Paused everywhere. No recaps, no checks. /drift-buddy:resume wakes me."
+            "🫧 Napping everywhere: no recaps, no checks. /drift-buddy:resume wakes me."
         }
         "resume" => {
             Config::set_paused(false).ok()?;
-            "🫧 Back on. Watching for drift again."
+            "🫧 Awake. Watching for drift again."
         }
         _ => return None,
     };

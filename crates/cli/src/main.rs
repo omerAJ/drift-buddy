@@ -79,7 +79,7 @@ fn main() {
         "steer" => cli_steer(&args[1..]),
         "pause" | "resume" => match Config::set_paused(cmd == "pause") {
             Ok(_) if cmd == "pause" => {
-                println!("🫧 Paused. No recaps, no checks. `drift resume` wakes me.");
+                println!("🫧 Napping: no recaps, no checks. `drift resume` wakes me.");
                 0
             }
             Ok(_) => {

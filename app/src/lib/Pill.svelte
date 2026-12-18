@@ -21,7 +21,7 @@
 <button class="pill" data-drag class:alert={s.needs_you && !paused} style="--c:{m.color}" onclick={onpick} title="Open {name}">
   <Face mood={s.shown} size={36} {paused} />
   <span class="words">
-    <span class="word" style="color:{m.color}">{paused ? "Paused" : m.word}</span>
+    <span class="word" style="color:{m.color}">{paused ? "Napping" : m.word}</span>
     <span class="line">{line}</span>
   </span>
   <span class="name">{name}</span>

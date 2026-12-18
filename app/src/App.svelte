@@ -7,6 +7,7 @@
   import Buddy from "./lib/Buddy.svelte";
   import Face from "./lib/Face.svelte";
   import GridCard from "./lib/GridCard.svelte";
+  import Nap from "./lib/Nap.svelte";
   import Pill from "./lib/Pill.svelte";
 
   const win = getCurrentWindow();
@@ -372,6 +373,18 @@
     raf = requestAnimationFrame(swing);
   }
 
+  // --- the dock's moon ------------------------------------------------------------------------
+  // Out while you hover (after a beat, so passing over doesn't flicker), while a key has focus
+  // in the dock, and while napping (so you can see why the faces sleep, and wake them).
+  let hovering = $state(false);
+  let focused = $state(false);
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  function hover(on: boolean) {
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => (hovering = on), on ? 140 : 650);
+  }
+  let moonOut = $derived(layout === "dock" && (hovering || focused || paused));
+
   // --- switching -----------------------------------------------------------------------------
   // Grow one size when a session newly needs you. Never pops anything else open.
   let prevNeeds = new Set<string>();
@@ -499,13 +512,7 @@
 
 {#snippet tools(full: boolean)}
   <div class="tools">
-    <button class="icon" class:on={paused} onclick={() => api.setPaused(!paused)} title={paused ? "Resume: start watching again" : "Pause: no recaps, no checks"} aria-label={paused ? "Resume" : "Pause"}>
-      {#if paused}
-        <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none" /></svg>
-      {:else}
-        <svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" /></svg>
-      {/if}
-    </button>
+    <Nap {paused} />
     {#if full && !pinned}
       <button class="icon" onclick={toggleGrid} title={layout === "grid" ? "One at a time" : "All sessions"} aria-label={layout === "grid" ? "One at a time" : "All sessions"}>
         {#if layout === "grid"}<svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="3" /></svg>
@@ -520,7 +527,7 @@
     <button class="icon" onclick={smaller} title="Smaller" aria-label="Smaller">
       <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
     </button>
-    <button class="icon" onclick={close} title={pinned ? "Close" : "Close the buddy (drift open brings it back)"} aria-label="Close">
+    <button class="icon" onclick={close} title={pinned ? "Close" : "Close the buddy (/drift-buddy:open brings it back)"} aria-label="Close">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   </div>
@@ -544,13 +551,17 @@
     class:hidden={phase === "hidden"}
     style="--edge:{edge}; --tilt:{tilt}deg; --pt:{spec.pad[0]}px; --px:{spec.pad[1]}px; --pb:{spec.pad[2]}px; --gap:{spec.gap}px; transform-origin:{anchor.right ? 'right' : 'left'} {anchor.bottom ? 'bottom' : 'top'};"
     onpointerdown={onPointerDown}
+    onpointerenter={() => hover(true)}
+    onpointerleave={() => hover(false)}
+    onfocusin={(e) => (focused = (e.target as HTMLElement).matches(":focus-visible"))}
+    onfocusout={() => (focused = false)}
     onwheel={onWheel}
   >
     {#if layout !== "dock"}
       <header bind:this={headEl} bind:clientHeight={headH}>
         {#if layout === "list"}
           <div class="bar">
-            <span class="title">{paused ? "Buddy paused" : counts.need ? `${counts.need} need${counts.need === 1 ? "s" : ""} you` : sessions.length ? "All calm" : "No chats open"}</span>
+            <span class="title">{paused ? "Napping" : counts.need ? `${counts.need} need${counts.need === 1 ? "s" : ""} you` : sessions.length ? "All calm" : "No chats open"}</span>
             {@render tools(false)}
           </div>
         {:else if layout === "grid"}
@@ -594,6 +605,7 @@
     <div
       class="scroller"
       class:fade={scrolls && !atEnd}
+      class:pin-end={layout === "dock" && anchor.bottom}
       style="overflow-y:{scrolls ? 'auto' : 'hidden'}"
       onscroll={(e) => {
         const el = e.currentTarget;
@@ -604,20 +616,25 @@
         {#key layout}
           <div class="layout" in:fade={{ duration: resizing && !calm ? 140 : 0 }}>
             {#if layout === "dock"}
+              <!-- Just faces. Hover and the moon slides out on the side away from the screen edge,
+                   so the faces never move under your mouse. While napping it stays out. -->
               <div class="dock">
-                {#each sessions as s (s.id)}
-                  <button class="dock-face" data-drag onclick={() => pick(s.id)} title="{label(s, sessions)}: {paused ? 'paused' : MOOD[s.shown].word}. Click to open">
-                    <Face mood={s.shown} size={40} {paused} ring={s.needs_you && !paused} />
+                {#if moonOut && anchor.bottom}
+                  <div class="moon" in:fade={{ duration: calm ? 0 : 160, delay: calm ? 0 : 90 }}><Nap {paused} dock /></div>
+                {/if}
+                {#each sessions as s, i (s.id)}
+                  <button class="dock-face" data-drag onclick={() => pick(s.id)} title="{label(s, sessions)}: {paused ? 'napping' : MOOD[s.shown].word}. Click to open">
+                    <!-- They doze off one after another, nearest the moon first. -->
+                    <Face mood={s.shown} size={40} {paused} lag={(anchor.bottom ? i : sessions.length - 1 - i) * 130} ring={s.needs_you && !paused} />
                   </button>
                 {:else}
                   <button class="dock-face" data-drag onclick={() => morph(lastBig)} title="No chats open. Click to open">
-                    <Face mood="asleep" size={40} />
+                    <Face mood="asleep" size={40} {paused} />
                   </button>
                 {/each}
-                <button class="icon dock-pause" class:on={paused} onclick={() => api.setPaused(!paused)} title={paused ? "Resume" : "Pause"} aria-label={paused ? "Resume" : "Pause"}>
-                  {#if paused}<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none" /></svg>
-                  {:else}<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" /></svg>{/if}
-                </button>
+                {#if moonOut && !anchor.bottom}
+                  <div class="moon" in:fade={{ duration: calm ? 0 : 160, delay: calm ? 0 : 90 }}><Nap {paused} dock /></div>
+                {/if}
               </div>
             {:else if layout === "list"}
               <div class="pills">
@@ -710,7 +727,7 @@
   .icon.on { color: #ffb547; opacity: 1; }
   .icon svg, .arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .strip { display: flex; height: 24px; margin: -2px -8px 0 0; }
-  .strip .icon { width: 26px; height: 24px; }
+  .strip .icon, .strip :global(.nap) { width: 26px; height: 24px; }
   .nav { display: flex; align-items: center; gap: 8px; min-height: 34px; }
   .arrow { width: 32px; height: 32px; border-radius: 10px; background: var(--surface); color: var(--text-2); display: grid; place-items: center; flex-shrink: 0; transition: background 120ms, scale 120ms; }
   .arrow:hover { background: var(--raised); color: var(--text); }
@@ -730,7 +747,10 @@
   .dock-face { background: none; padding: 0; border-radius: 40%; transition: scale 160ms cubic-bezier(0.3, 1.6, 0.5, 1); }
   .dock-face:hover { scale: 1.08; }
   .dock-face:active { scale: 0.94; }
-  .dock-pause { width: 30px; height: 30px; border-radius: 15px; background: var(--surface); color: var(--text-3); margin-top: 2px; }
+  .moon { display: flex; justify-content: center; margin: -3px 0; }
+  /* Growing upward (buddy near the bottom of the screen): keep the faces pinned to the bottom so
+     the moon is uncovered above them instead of pushing them down. */
+  .scroller.pin-end { display: flex; flex-direction: column; justify-content: flex-end; }
   .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 18px 0 8px; }
   .empty .word { font: 700 24px "Bricolage Grotesque", sans-serif; color: var(--text-2); }
   .empty .summary { font-size: 14px; color: var(--text-2); max-width: 280px; line-height: 1.4; }

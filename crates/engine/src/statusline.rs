@@ -20,7 +20,7 @@ fn idle(ms: i64) -> String {
 /// Render for a session id. Never fails: worst case is a short grey line.
 pub fn render_for(id: &str) -> String {
     if crate::Config::load().paused {
-        return format!("{DIM}‖ buddy paused{RESET}");
+        return format!("{DIM}☾ buddy napping{RESET}");
     }
     match store::read_session(id) {
         Some(s) if s.detached => format!("{DIM}‖ buddy off here · /drift-buddy:attach{RESET}"),

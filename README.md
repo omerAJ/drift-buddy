@@ -25,11 +25,12 @@ One buddy per open chat. It leaves when you close the terminal, `/clear`, or swi
 
 Drifting? Type a steer in the buddy. It reaches Claude right away, even if Claude is idle.
 
-Drag the buddy anywhere. Pull an edge to resize: it hugs its content and steps between a dock, a list and the full view. Click a face to open that session.
+Drag the buddy anywhere. Pull an edge to resize: it hugs its content and steps between a dock, a list and the full view. Click a face to open that session. Tap the ☾ moon to let it nap (no recaps, no checks, no cost); tap again to wake it. In the small dock, hover over the faces and the moon slides out.
 
 In any session:
 
-- `/drift-buddy:pause` · `/drift-buddy:resume`: everything off or on
+- `/drift-buddy:open`: bring the window back after you closed it
+- `/drift-buddy:pause` · `/drift-buddy:resume`: nap or wake, everywhere (same as the moon)
 - `/drift-buddy:detach` · `/drift-buddy:attach`: just this session
 - `/drift-buddy:model sonnet`: pick the model for checks (default `haiku`)
 

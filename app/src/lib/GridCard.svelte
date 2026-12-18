@@ -18,7 +18,7 @@
     <Face mood={s.shown} size={40} {paused} />
     <span class="who">
       <span class="name">{name}</span>
-      <span class="word" style="color:{m.color}">{paused ? "Paused" : m.word}</span>
+      <span class="word" style="color:{m.color}">{paused ? "Napping" : m.word}</span>
     </span>
   </span>
   <span class="doing">{doing}</span>

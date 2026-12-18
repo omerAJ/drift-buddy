@@ -26,8 +26,8 @@
     party = true;
     setTimeout(() => (party = false), 1800);
   });
-  let word = $derived(paused ? "Paused" : m.word);
-  let summary = $derived(paused ? "Not watching. Resume when you want me back." : note(s, now));
+  let word = $derived(paused ? "Napping" : m.word);
+  let summary = $derived(paused ? "Not watching. Tap the moon to wake me." : note(s, now));
   let dw = $derived(doingWhy(s));
   let take = $derived(s.recap?.doing || dw.doing);
   let showTag = $derived(s.side_quest_turns > 0 && (s.shown === "exploring" || s.shown === "drifting"));
